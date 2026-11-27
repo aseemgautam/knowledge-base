@@ -49,7 +49,7 @@
                         <span class="brand__logo" aria-hidden="true">K</span>
                         <span class="brand__name">Knowledge base</span>
                     </div>
-                    <button type="button" class="btn" aria-controls="menu-drawer"
+                    <button type="button" class="btn" id="menu-button" aria-controls="menu-drawer"
                             :aria-expanded="$store.app.drawer === 'menu'"
                             @click="$store.app.openMenu($event)">
                         <svg class="icon" aria-hidden="true"><use href="icons.svg#menu"></use></svg>
@@ -84,6 +84,8 @@
 
                     <input type="search" class="field search" x-model.debounce.200ms="$store.app.search"
                            :placeholder="$store.app.searchHint" :aria-label="$store.app.searchHint">
+
+                    <p class="notice" role="status" x-text="$store.app.notice"></p>
 
                     <div class="grid">
                         <template x-for="link in $store.app.visibleLinks" :key="link.id">
@@ -148,43 +150,54 @@
                     </button>
                 </div>
 
-                <form class="form" @submit.prevent>
+                <!-- novalidate: the form shows its own messages instead of the browser's pop-ups. -->
+                <form class="form" x-data="addForm" novalidate @submit.prevent="submit">
                     <h3 class="drawer__heading">Add a link</h3>
                     <div>
                         <label for="add-url" class="field-label">URL</label>
-                        <input id="add-url" class="field" type="text" required placeholder="GitHub repo or web page">
+                        <input id="add-url" class="field" type="text" required placeholder="GitHub repo or web page"
+                               inputmode="url" autocapitalize="none" spellcheck="false"
+                               x-ref="url" x-model="url" :readonly="busy"
+                               :aria-invalid="isInvalid('url')" :aria-describedby="describedBy('url')">
                     </div>
                     <div>
                         <label for="add-title" class="field-label">Title</label>
-                        <input id="add-title" class="field" type="text" required placeholder="Repo name or page title">
+                        <input id="add-title" class="field" type="text" required maxlength="120"
+                               placeholder="Repo name or page title" x-ref="title" x-model="title" :readonly="busy"
+                               :aria-invalid="isInvalid('title')" :aria-describedby="describedBy('title')">
                     </div>
                     <div>
                         <label for="add-summary" class="field-label">Summary</label>
-                        <input id="add-summary" class="field" type="text" required
-                               placeholder="One line on why it is useful">
+                        <input id="add-summary" class="field" type="text" required maxlength="200"
+                               placeholder="One line on why it is useful" x-ref="summary" x-model="summary" :readonly="busy"
+                               :aria-invalid="isInvalid('summary')" :aria-describedby="describedBy('summary')">
                     </div>
                     <div>
                         <label for="add-description" class="field-label">Description (optional)</label>
-                        <textarea id="add-description" class="field" rows="3"
-                                  placeholder="Longer explanation, shown in the details panel"></textarea>
+                        <textarea id="add-description" class="field" rows="3" maxlength="5000"
+                                  placeholder="Longer explanation, shown in the details panel"
+                                  x-model="description" :readonly="busy"></textarea>
                     </div>
                     <div>
                         <label for="add-notes" class="field-label">Notes (optional)</label>
-                        <textarea id="add-notes" class="field" rows="3"
-                                  placeholder="Your own notes, ideas or caveats"></textarea>
+                        <textarea id="add-notes" class="field" rows="3" maxlength="10000"
+                                  placeholder="Your own notes, ideas or caveats" x-model="notes" :readonly="busy"></textarea>
                     </div>
                     <div>
                         <label for="add-category" class="field-label">Category</label>
-                        <select id="add-category" class="field">
-                            <template x-for="category in $store.app.categories" :key="category.id">
-                                <option :value="category.id" :selected="category.is_system" x-text="category.name"></option>
+                        <select id="add-category" class="field" x-model="category">
+                            <template x-for="option in $store.app.categories" :key="option.id">
+                                <option :value="option.id" x-text="option.name"></option>
                             </template>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn--primary btn--block">
+                    <!-- aria-disabled, not disabled: a disabled button would drop keyboard focus. -->
+                    <button type="submit" class="btn btn--primary btn--block" :aria-disabled="unavailable">
                         <svg class="icon" aria-hidden="true"><use href="icons.svg#plus"></use></svg>
                         <span>Add link</span>
                     </button>
+                    <p class="status" :class="failed ? 'status--error' : ''" id="add-message" role="status"
+                       x-text="message"></p>
                 </form>
 
                 <div class="section">
@@ -237,28 +250,36 @@
                     <span>Open link</span>
                 </a>
 
-                <div class="section section--fields">
-                    <div>
-                        <div class="field-label field-label--flush">Summary</div>
-                        <p class="summary" x-text="$store.app.selected.summary"></p>
+                <div class="details" x-data="details">
+                    <div class="section section--fields">
+                        <div>
+                            <div class="field-label field-label--flush">Summary</div>
+                            <p class="summary" x-text="$store.app.selected.summary"></p>
+                        </div>
+                        <div>
+                            <label for="details-description" class="field-label">Description</label>
+                            <textarea id="details-description" class="field" rows="4" maxlength="5000"
+                                      placeholder="No description yet" x-model="description" @input="edited"></textarea>
+                        </div>
+                        <div>
+                            <label for="details-notes" class="field-label">Notes</label>
+                            <textarea id="details-notes" class="field" rows="4" maxlength="10000"
+                                      placeholder="No notes yet" x-model="notes" @input="edited"></textarea>
+                        </div>
+                        <div class="actions">
+                            <button type="button" class="btn btn--primary" :aria-disabled="cannotSave"
+                                    @click="save">Save</button>
+                            <span class="status" :class="saveMessage ? 'status--error' : ''" role="status"
+                                  x-text="saveStatus"></span>
+                        </div>
                     </div>
-                    <div>
-                        <label for="details-description" class="field-label">Description</label>
-                        <textarea id="details-description" class="field" rows="4" readonly
-                                  placeholder="No description yet" :value="$store.app.selected.description"></textarea>
-                    </div>
-                    <div>
-                        <label for="details-notes" class="field-label">Notes</label>
-                        <textarea id="details-notes" class="field" rows="4" readonly
-                                  placeholder="No notes yet" :value="$store.app.selected.notes"></textarea>
-                    </div>
-                    <div class="actions">
-                        <button type="button" class="btn btn--primary" disabled>Save</button>
-                        <span class="status" role="status"></span>
+
+                    <div class="removal">
+                        <button type="button" class="btn btn--danger" :aria-disabled="busy"
+                                @click="remove">Remove link</button>
+                        <p class="status status--error" role="status" x-text="removeMessage"></p>
                     </div>
                 </div>
-
-                <button type="button" class="btn btn--start btn--danger" disabled>Remove link</button>
             </div>
         </div>
     </template>

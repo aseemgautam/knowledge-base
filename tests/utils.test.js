@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { displayUrl, filterLinks, formatDate, isWebUrl, repoStats } from "../pocketbase/pb_public/js/utils.js"
+import {
+    displayUrl, failureProblem, filterLinks, formatDate, isWebUrl, newLinkProblem, repoStats,
+} from "../pocketbase/pb_public/js/utils.js"
 
 test("isWebUrl accepts only http and https", () => {
     for (const url of ["http://example.com", "https://example.com/a?b=c#d", "HTTPS://EXAMPLE.COM"]) {
@@ -84,4 +86,37 @@ test("filterLinks searches title and shown URL, ignoring case", () => {
 
 test("filterLinks searches within the category", () => {
     assert.deepEqual(titles("skills", "caveman"), [])
+})
+
+const newLink = (fields) => newLinkProblem({ url: "https://example.com/", title: "t", summary: "s", ...fields })
+
+test("newLinkProblem accepts a complete https link", () => {
+    assert.equal(newLink({}), null)
+    assert.equal(newLink({ url: "HTTPS://Example.com/@someone" }), null)
+})
+
+test("newLinkProblem explains a bad address", () => {
+    const message = (url) => newLink({ url }).message
+    for (const url of ["", "example.com", "http://example.com", "javascript:alert(1)", "https:page"]) {
+        assert.equal(message(url), "Enter a full address starting with https://.", url)
+    }
+    for (const url of ["https://", "https://a b.com", "https://example.com\\@other.com"]) {
+        assert.equal(message(url), "That address isn't valid.", url)
+    }
+    assert.equal(message("https://name:password@example.com"), "Remove the user name and password from the address.")
+    assert.equal(newLink({ url: "javascript:alert(1)" }).field, "url")
+})
+
+test("newLinkProblem names the first missing field", () => {
+    assert.deepEqual(newLink({ title: "", summary: "" }), { field: "title", message: "Enter a title." })
+    assert.deepEqual(newLink({ summary: "" }), { field: "summary", message: "Enter a summary." })
+})
+
+test("failureProblem explains why the server refused", () => {
+    const refused = (code) => ({ status: 400, response: { data: { url: { code } } } })
+    assert.deepEqual(failureProblem(refused("validation_not_unique"), "Failed."),
+        { field: "url", message: "This link is already saved." })
+    assert.deepEqual(failureProblem({ status: 0 }, "Failed."), { field: "", message: "Can't reach the server." })
+    assert.deepEqual(failureProblem({ status: 500, response: {} }, "Failed."), { field: "", message: "Failed." })
+    assert.deepEqual(failureProblem(refused("something_else"), "Failed."), { field: "", message: "Failed." })
 })

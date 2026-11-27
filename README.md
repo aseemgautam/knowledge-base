@@ -3,8 +3,8 @@
 One web page for saving links to GitHub libraries and web pages, filed by category.
 PocketBase is the only backend. The specification is in [docs/build-prompt.md](docs/build-prompt.md).
 
-You can sign in, browse your links by category, search them and read their details. The web app
-cannot add, edit or remove links yet, and GitHub stats are not fetched yet.
+You can sign in, browse your links by category, search them, add and remove links, and edit their
+descriptions and notes. GitHub stats are not fetched yet.
 
 ## Pinned versions
 
@@ -115,7 +115,24 @@ node --test
 - Edit categories in the admin UI, under **categories**. Deleting one moves its links to
   Uncategorised. Uncategorised cannot be renamed or deleted. It is the only category with
   `is_system` set: the setting cannot be changed, and a new category cannot have it.
-- Only `http` and `https` links can be saved, from the app or the admin UI.
-- Until the web app can add links, add them in the admin UI under **links**. Choose `kind`
-  yourself: a link without it shows as a web page.
+- [Link addresses](#link-addresses) are checked and tidied by the server, so the rules apply to
+  the app, the admin UI and the API alike.
 - Local data lives in `pocketbase/pb_data/`, which is not committed.
+
+## Link addresses
+
+Only `https` links can be saved. An address holding a user name or password is refused.
+
+A new or changed address is tidied before the check for duplicates:
+
+- Spaces around it are removed, and `https` and the domain are lower-cased.
+- The standard port, `:443`, is removed.
+- A bare domain ends with `/`. A longer path does not.
+- What follows `?` or `#` is kept. Addresses with and without `www.` are different links.
+
+A GitHub repository (an owner and a repo name, nothing more) is saved as
+`https://github.com/Owner/Repo`, without `www.`, `.git`, a final `/` or anything after `?` or `#`.
+Capitals do not make it a different repository. Every other page, including a repository's issues
+and folders, is a web page. The server sets each link's `kind` from its address.
+
+The rules are in `pocketbase/pb_hooks/lib/link_url.js`.

@@ -40,6 +40,19 @@ export function listLinks() {
     return pb.collection("links").getFullList({ sort: "-created" })
 }
 
+// Resolves to the link as the server saved it: tidied, with its kind and category filled in.
+export function createLink(fields) {
+    return pb.collection("links").create(fields)
+}
+
+export function updateLink(id, fields) {
+    return pb.collection("links").update(id, fields)
+}
+
+export function deleteLink(id) {
+    return pb.collection("links").delete(id)
+}
+
 export function signInMessage(error) {
     if (error.status === 0) return "Can't reach the server."
     if (error.status === 400) return "Email or password is incorrect."

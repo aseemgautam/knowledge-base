@@ -49,6 +49,41 @@ export function repoStats({ stars, latest_release_at: releasedAt, stats_status: 
     }
 }
 
+// The server has the full rules and tidies the address. These catch the common mistakes first.
+const URL_MESSAGES = {
+    validation_not_https: "Enter a full address starting with https://.",
+    validation_invalid_url: "That address isn't valid.",
+    validation_url_has_password: "Remove the user name and password from the address.",
+    validation_not_unique: "This link is already saved.",
+}
+
+function urlProblemCode(address) {
+    if (!/^https:\/\//i.test(address)) return "validation_not_https"
+    if (/[\s\\]/.test(address)) return "validation_invalid_url"
+    try {
+        const { username, password } = new URL(address)
+        return username || password ? "validation_url_has_password" : ""
+    } catch {
+        return "validation_invalid_url"
+    }
+}
+
+// The first thing wrong with a new link, as { field, message }, or null. Values arrive trimmed.
+export function newLinkProblem({ url, title, summary }) {
+    const code = urlProblemCode(url)
+    if (code) return { field: "url", message: URL_MESSAGES[code] }
+    if (!title) return { field: "title", message: "Enter a title." }
+    if (!summary) return { field: "summary", message: "Enter a summary." }
+    return null
+}
+
+// What to say when the server did not save or remove a link, and which field is at fault, if any.
+export function failureProblem(error, fallback) {
+    if (error.status === 0) return { field: "", message: "Can't reach the server." }
+    const message = URL_MESSAGES[error.response?.data?.url?.code]
+    return message ? { field: "url", message } : { field: "", message: fallback }
+}
+
 // An empty search matches everything. "all" is every category.
 export function filterLinks(links, categoryId, search) {
     const query = search.trim().toLowerCase()

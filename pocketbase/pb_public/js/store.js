@@ -5,6 +5,7 @@ import { displayUrl, filterLinks, isWebUrl, repoStats } from "./utils.js"
 const THEME_KEY = "kb-theme"
 const NO_LINK = { url: "", title: "", summary: "", description: "", notes: "", category: "", kind: "" }
 const NO_CATEGORY = { name: "", color: "grey" }
+const GONE = "This link no longer exists."
 
 const systemDark = matchMedia("(prefers-color-scheme: dark)")
 
@@ -28,6 +29,10 @@ export const appStore = {
     search: "",
     drawer: null,
     selectedId: null,
+    // News above the cards, for when there is no panel left to show it in.
+    notice: "",
+    // The removed link, which its panel still shows while sliding shut.
+    removed: null,
     theme: document.documentElement.dataset.theme,
 
     init() {
@@ -58,6 +63,7 @@ export const appStore = {
         // Nothing of the owner's stays in memory after signing out.
         Object.assign(this, {
             status: "loading", categories: [], links: [], filter: "all", search: "", drawer: null, selectedId: null,
+            notice: "", removed: null,
         })
     },
 
@@ -106,7 +112,64 @@ export const appStore = {
     },
 
     get selected() {
-        return this.links.find((link) => link.id === this.selectedId) ?? NO_LINK
+        const link = this.links.find((candidate) => candidate.id === this.selectedId)
+        if (link) return link
+        return this.removed?.id === this.selectedId ? this.removed : NO_LINK
+    },
+
+    // Nothing changes on screen until the server confirms. A failure is thrown to the form that asked.
+    async addLink(fields) {
+        const link = await api.createLink(fields)
+        if (this.signedIn) {
+            this.links.unshift(link)
+            Object.assign(this, { filter: "all", search: "" })
+        }
+        return link
+    },
+
+    // Resolves to the saved link, or to null if it turned out to be gone.
+    async saveLink(id, fields) {
+        try {
+            const saved = await api.updateLink(id, fields)
+            this.links = this.links.map((link) => (link.id === id ? saved : link))
+            return saved
+        } catch (error) {
+            if (error.status !== 404) throw error
+            this.dropLink(id)
+            this.notify(GONE)
+            return null
+        }
+    },
+
+    async removeLink(id) {
+        try {
+            await api.deleteLink(id)
+            this.dropLink(id)
+        } catch (error) {
+            // Already removed elsewhere.
+            if (error.status !== 404) throw error
+            this.dropLink(id)
+            this.notify(GONE)
+        }
+    },
+
+    // Takes a link off the screen, closing its panel if that is open.
+    dropLink(id) {
+        const link = this.links.find((candidate) => candidate.id === id)
+        if (!link) return
+        const position = this.visibleLinks.indexOf(link)
+        const panelOpen = this.drawer === "details" && this.selectedId === id
+        if (panelOpen) this.removed = link
+        this.links = this.links.filter((candidate) => candidate.id !== id)
+        // The card that opened the panel is gone, so focus moves to the one now in its place.
+        if (panelOpen) {
+            this.closeDrawer(() =>
+                document.querySelectorAll(".card__open")[position] ?? document.getElementById("menu-button"))
+        }
+    },
+
+    notify(message) {
+        if (this.signedIn) this.notice = message
     },
 
     categoryOf(link) {
@@ -166,15 +229,17 @@ export const appStore = {
     },
 
     openDrawer(name, openedBy) {
+        this.notice = ""
         opener = openedBy
         this.drawer = name
     },
 
-    closeDrawer() {
+    // focusTarget is looked up after the page has caught up with the change.
+    closeDrawer(focusTarget = () => opener) {
         // Focus must leave the drawer before it is marked aria-hidden.
         document.activeElement?.blur()
         this.drawer = null
-        window.Alpine.nextTick(() => opener?.focus())
+        window.Alpine.nextTick(() => focusTarget()?.focus())
     },
 
     toggleTheme() {

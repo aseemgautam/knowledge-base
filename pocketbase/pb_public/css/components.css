@@ -28,11 +28,12 @@
     cursor: pointer;
 }
 
-.btn:hover:not(:disabled) {
+.btn:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--sunken);
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled="true"] {
     opacity: .5;
     cursor: default;
 }
@@ -43,7 +44,7 @@
     color: var(--on-accent);
 }
 
-.btn--primary:hover:not(:disabled) {
+.btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--accent-hover);
 }
 
@@ -63,7 +64,7 @@
 
 /* Borderless icon button */
 .btn--ghost,
-.btn--ghost:hover:not(:disabled) {
+.btn--ghost:hover:not(:disabled, [aria-disabled="true"]) {
     flex: none;
     justify-content: center;
     width: var(--tap-target);
@@ -111,9 +112,22 @@ textarea.field {
     margin-bottom: 0;
 }
 
+.field[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
 .status {
     color: var(--muted);
     font-size: var(--text-small);
+}
+
+.status--error {
+    color: var(--danger);
+}
+
+/* Stays in the page so it is announced when filled, but cancels the form gap while empty. */
+.form > .status:empty {
+    margin-top: calc(-1 * var(--space-4));
 }
 
 /* Header */
@@ -308,6 +322,15 @@ textarea.field {
     overflow-wrap: anywhere;
 }
 
+.notice {
+    margin-bottom: var(--space-4);
+    color: var(--danger);
+}
+
+.notice:empty {
+    margin-bottom: 0;
+}
+
 /* A failed stats lookup. The icon and words carry the meaning, not only the colour. */
 .warning {
     display: flex;
@@ -482,6 +505,20 @@ textarea.field {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
+}
+
+/* Spaced like the drawer around it. */
+.details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.removal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
 }
 
 /* Slide and fade, driven by x-transition */
