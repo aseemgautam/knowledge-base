@@ -1,0 +1,9 @@
+# Local database and secrets
+pb_data/
+.env
+pocketbase/.dev-credentials
+
+# PocketBase binary, downloaded per machine (see README)
+pocketbase/pocketbase
+
+.DS_Store

@@ -1,0 +1,98 @@
+# AI knowledge base
+
+One web page for saving links to GitHub libraries and web pages, filed by category.
+PocketBase is the only backend. The specification is in [docs/build-prompt.md](docs/build-prompt.md).
+
+The web app is not built yet. So far the backend runs: database, access rules and admin UI.
+
+## Pinned versions
+
+| Component | Version |
+| --- | --- |
+| PocketBase | 0.42.3 |
+
+Do not run `./pocketbase update`, which moves off the pinned version.
+
+## Setup
+
+PocketBase is published at `ganigeorgiev.com`. The binary is not in git, so download it once into
+`pocketbase/`. These commands are for macOS on Apple silicon:
+
+```bash
+cd pocketbase
+```
+
+```bash
+curl -fLO https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v0.42.3/pocketbase_0.42.3_darwin_arm64.zip
+```
+
+```bash
+echo "232c0d5bbb05185b70eb8b37fa3cd8be0ae9b5ae5cf94cbec6d93f98733e0893  pocketbase_0.42.3_darwin_arm64.zip" | shasum -a 256 -c -
+```
+
+Continue only if that prints `OK`.
+
+```bash
+unzip pocketbase_0.42.3_darwin_arm64.zip pocketbase && rm pocketbase_0.42.3_darwin_arm64.zip
+```
+
+For another platform, change the file name and take its checksum from
+[checksums.txt](https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v0.42.3/checksums.txt).
+
+## Environment variables
+
+| Name | Purpose |
+| --- | --- |
+| `GITHUB_TOKEN` | GitHub token with no permissions, for the GitHub stats job. Not used yet. |
+
+From the project root, copy the example file and fill it in. `.env` is never committed.
+
+```bash
+cp .env.example .env
+```
+
+## First run: create your accounts
+
+You need two accounts: a **superuser** for the admin UI, and the single **owner** who signs in to
+the app. Run these commands from `pocketbase/`.
+
+If this copy was used for development, its database holds throwaway accounts. Start clean by
+deleting `pocketbase/pb_data` and `pocketbase/.dev-credentials`. This erases all local data.
+
+1. Create your superuser. Use a strong password. The command stays in your shell history, so clear
+   it from there afterwards.
+
+   ```bash
+   ./pocketbase superuser create YOUR_EMAIL YOUR_PASSWORD
+   ```
+
+2. Start PocketBase, as described under [Run locally](#run-locally). The first run creates the
+   database, both collections and the five starting categories.
+3. Open <http://127.0.0.1:8090/_/> and sign in as the superuser.
+4. Choose **users**, then **New record**. Enter the owner's email and password, then **Create**.
+
+Public sign-up is off, so only a superuser can add users.
+
+## Run locally
+
+From `pocketbase/`, load `.env` and start the server:
+
+```bash
+set -a; source ../.env; set +a; ./pocketbase serve
+```
+
+| Address | What it is |
+| --- | --- |
+| <http://127.0.0.1:8090/_/> | Admin UI |
+| <http://127.0.0.1:8090/api/> | REST API |
+
+PocketBase listens on `127.0.0.1` only, so neither is reachable from other machines.
+
+## Data
+
+- Database changes are applied from `pocketbase/pb_migrations/` when the server starts.
+  Changing a collection in the admin UI writes a new migration file there.
+- Edit categories in the admin UI, under **categories**. Deleting one moves its links to
+  Uncategorised. Uncategorised cannot be renamed or deleted, and `is_system` cannot be changed on
+  an existing category.
+- Local data lives in `pocketbase/pb_data/`, which is not committed.

@@ -1,0 +1,40 @@
+/// <reference path="../pb_data/types.d.ts" />
+
+// Model hooks, so these also apply to superusers working in the admin UI.
+
+onRecordUpdate((e) => {
+    const before = e.record.original()
+
+    if (before.getBool("is_system") !== e.record.getBool("is_system")) {
+        throw new BadRequestError("The is_system setting of a category cannot be changed.")
+    }
+    if (before.getBool("is_system") && before.getString("name") !== e.record.getString("name")) {
+        throw new BadRequestError("Uncategorised cannot be renamed.")
+    }
+
+    e.next()
+}, "categories")
+
+onRecordDelete((e) => {
+    if (e.record.getBool("is_system")) {
+        throw new BadRequestError("Uncategorised cannot be deleted.")
+    }
+
+    // One transaction, so links are not moved if the delete fails.
+    const originalApp = e.app
+    try {
+        originalApp.runInTransaction((txApp) => {
+            e.app = txApp
+
+            const fallback = txApp.findFirstRecordByData("categories", "is_system", true)
+            txApp.findAllRecords("links", $dbx.hashExp({ category: e.record.id })).forEach((link) => {
+                link.set("category", fallback.id)
+                txApp.save(link)
+            })
+
+            e.next()
+        })
+    } finally {
+        e.app = originalApp
+    }
+}, "categories")
