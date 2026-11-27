@@ -1,8 +1,8 @@
-import { categories, links } from "./sample-data.js"
+import * as api from "./api.js"
+import { displayUrl, filterLinks, isWebUrl, repoStats } from "./utils.js"
 
 // Also read by theme-init.js.
 const THEME_KEY = "kb-theme"
-const NO_DATA = "–"
 const NO_LINK = { url: "", title: "", summary: "", description: "", notes: "", category: "", kind: "" }
 const NO_CATEGORY = { name: "", color: "grey" }
 
@@ -20,9 +20,12 @@ function savedTheme() {
 }
 
 export const appStore = {
-    categories,
-    links,
+    signedIn: api.isSignedIn(),
+    status: "loading", // "loading", "error" or "ready"
+    categories: [],
+    links: [],
     filter: "all",
+    search: "",
     drawer: null,
     selectedId: null,
     theme: document.documentElement.dataset.theme,
@@ -31,14 +34,75 @@ export const appStore = {
         systemDark.addEventListener("change", () => {
             if (!savedTheme()) this.applyTheme(systemDark.matches ? "dark" : "light")
         })
+        api.onSessionChange((signedIn) => this.sessionChanged(signedIn))
+        if (this.signedIn) api.refreshSession().then(() => this.load())
+    },
+
+    signIn(email, password) {
+        return api.signIn(email, password)
+    },
+
+    signOut() {
+        this.closeDrawer()
+        api.signOut()
+    },
+
+    sessionChanged(signedIn) {
+        // A renewed session needs no reload.
+        if (signedIn === this.signedIn) return
+        this.signedIn = signedIn
+        if (signedIn) {
+            this.load()
+            return
+        }
+        // Nothing of the owner's stays in memory after signing out.
+        Object.assign(this, {
+            status: "loading", categories: [], links: [], filter: "all", search: "", drawer: null, selectedId: null,
+        })
+    },
+
+    async load() {
+        if (!this.signedIn) return
+        this.status = "loading"
+        try {
+            const [categories, links] = await Promise.all([api.listCategories(), api.listLinks()])
+            // The owner may have signed out while waiting.
+            if (!this.signedIn) return
+            Object.assign(this, { categories, links, status: "ready" })
+        } catch {
+            this.status = "error"
+        }
     },
 
     get tabs() {
-        const count = (id) => this.links.filter((link) => link.category === id).length
+        const count = (id) => filterLinks(this.links, id, "").length
         return [
-            { id: "all", label: `All (${this.links.length})` },
+            { id: "all", label: `All (${count("all")})` },
             ...this.categories.map(({ id, name }) => ({ id, label: `${name} (${count(id)})` })),
         ]
+    },
+
+    get visibleLinks() {
+        return filterLinks(this.links, this.filter, this.search)
+    },
+
+    get searchHint() {
+        const category = this.categories.find(({ id }) => id === this.filter)
+        return `Search in ${category?.name ?? "All"}`
+    },
+
+    // What to say instead of the cards. Empty while there are cards to show.
+    get listMessage() {
+        if (this.status === "loading") return "Loading links…"
+        if (this.status === "error") return "Couldn't load your links."
+        if (this.visibleLinks.length > 0) return ""
+        return filterLinks(this.links, this.filter, "").length > 0
+            ? "No links match your search."
+            : "Nothing here yet. Open the menu to add a link."
+    },
+
+    selectFilter(id) {
+        this.filter = id
     },
 
     get selected() {
@@ -61,16 +125,34 @@ export const appStore = {
         return `icons.svg#${this.isRepo(link) ? "git-branch" : "globe"}`
     },
 
+    canOpen(link) {
+        return isWebUrl(link.url)
+    },
+
+    // null makes Alpine leave the href off altogether.
+    href(link) {
+        return this.canOpen(link) ? link.url : null
+    },
+
+    shownUrl(link) {
+        return displayUrl(link.url)
+    },
+
     starsLabel(link) {
-        return `(${link.stars ?? NO_DATA} stars)`
+        return `(${repoStats(link).stars})`
     },
 
     releaseLabel(link) {
-        return `Latest release: ${link.latest_release_at ?? NO_DATA}`
+        return repoStats(link).release
     },
 
     statsLine(link) {
-        return `${link.stars ?? NO_DATA} stars · ${this.releaseLabel(link)}`
+        const { stars, release } = repoStats(link)
+        return `${stars} · ${release}`
+    },
+
+    warning(link) {
+        return this.isRepo(link) ? repoStats(link).warning : ""
     },
 
     openMenu(event) {

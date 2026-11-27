@@ -158,11 +158,6 @@ textarea.field {
     font-weight: 600;
 }
 
-.search {
-    width: var(--search-width);
-    max-width: 100%;
-}
-
 /* Page */
 
 .page {
@@ -179,14 +174,14 @@ textarea.field {
 
 .category-select {
     display: none;
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
 }
 
 .tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-2);
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
     border-bottom: 1px solid var(--border);
 }
 
@@ -205,6 +200,13 @@ textarea.field {
     color: var(--accent);
 }
 
+/* Sits under the categories: it searches within the selected one. */
+.search {
+    width: var(--search-width);
+    max-width: 100%;
+    margin-bottom: var(--space-5);
+}
+
 @media (max-width: 1023px) {
     .tabs {
         display: none;
@@ -212,6 +214,10 @@ textarea.field {
 
     .category-select {
         display: block;
+    }
+
+    .search {
+        width: 100%;
     }
 }
 
@@ -302,6 +308,15 @@ textarea.field {
     overflow-wrap: anywhere;
 }
 
+/* A failed stats lookup. The icon and words carry the meaning, not only the colour. */
+.warning {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6px);
+    color: var(--danger);
+    font-size: var(--text-small);
+}
+
 /* Category label */
 
 .label {
@@ -323,14 +338,53 @@ textarea.field {
 .label[data-color="pink"]   { background: var(--cat-pink-bg);   color: var(--cat-pink-fg); }
 .label[data-color="grey"]   { background: var(--cat-grey-bg);   color: var(--cat-grey-fg); }
 
-/* Empty state */
+/* Loading, error and empty states */
 
 .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
     padding: var(--space-7) var(--space-5);
     border: 1px dashed var(--border-input);
     border-radius: var(--radius-card);
     color: var(--muted);
     text-align: center;
+}
+
+/* Sign-in */
+
+.login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--space-5);
+}
+
+.login__card {
+    width: var(--login-width);
+    max-width: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+}
+
+.login__card .brand {
+    justify-content: center;
+    margin-right: 0;
+}
+
+.login__message {
+    color: var(--danger);
+    font-size: var(--text-small);
+    text-align: center;
+}
+
+/* Cancels the form gap while there is nothing to say. */
+.login__message:empty {
+    margin-top: calc(-1 * var(--space-4));
 }
 
 /* Drawers */

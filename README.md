@@ -3,9 +3,8 @@
 One web page for saving links to GitHub libraries and web pages, filed by category.
 PocketBase is the only backend. The specification is in [docs/build-prompt.md](docs/build-prompt.md).
 
-The backend runs: database, access rules and admin UI. The web app has its design only: it shows
-static sample data, with no sign-in yet. The menu, details panel and dark-mode toggle work.
-Search, filters and forms do nothing yet.
+You can sign in, browse your links by category, search them and read their details. The web app
+cannot add, edit or remove links yet, and GitHub stats are not fetched yet.
 
 ## Pinned versions
 
@@ -96,7 +95,18 @@ set -a; source ../.env; set +a; ./pocketbase serve
 | <http://127.0.0.1:8090/_/> | Admin UI |
 | <http://127.0.0.1:8090/api/> | REST API |
 
-PocketBase listens on `127.0.0.1` only, so neither is reachable from other machines.
+PocketBase listens on `127.0.0.1` only, so none of these are reachable from other machines.
+
+Sign in to the web app with the owner account, not the superuser. A sign-in lasts 5 days and is
+renewed each time you open the app.
+
+## Tests
+
+From the project root, with Node.js installed (tested with Node 26, no packages needed):
+
+```bash
+node --test
+```
 
 ## Data
 
@@ -105,4 +115,7 @@ PocketBase listens on `127.0.0.1` only, so neither is reachable from other machi
 - Edit categories in the admin UI, under **categories**. Deleting one moves its links to
   Uncategorised. Uncategorised cannot be renamed or deleted. It is the only category with
   `is_system` set: the setting cannot be changed, and a new category cannot have it.
+- Only `http` and `https` links can be saved, from the app or the admin UI.
+- Until the web app can add links, add them in the admin UI under **links**. Choose `kind`
+  yourself: a link without it shows as a web page.
 - Local data lives in `pocketbase/pb_data/`, which is not committed.

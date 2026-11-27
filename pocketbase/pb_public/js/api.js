@@ -1,0 +1,48 @@
+// Every PocketBase call lives here.
+
+const pb = new window.PocketBase(window.location.origin)
+
+// Loading again must not cancel a request that is still running.
+pb.autoCancellation(false)
+
+export function isSignedIn() {
+    return pb.authStore.isValid
+}
+
+// Also fires when another tab signs out, or the server rejects the saved session.
+export function onSessionChange(callback) {
+    pb.authStore.onChange(() => callback(pb.authStore.isValid))
+}
+
+export async function signIn(email, password) {
+    await pb.collection("users").authWithPassword(email, password)
+}
+
+export function signOut() {
+    pb.authStore.clear()
+}
+
+// Renews the saved session and drops it if the server no longer accepts it.
+// Any other failure keeps it: loading the data then reports the problem.
+export async function refreshSession() {
+    try {
+        await pb.collection("users").authRefresh()
+    } catch (error) {
+        if ([401, 403, 404].includes(error.status)) signOut()
+    }
+}
+
+export function listCategories() {
+    return pb.collection("categories").getFullList({ sort: "sort_order,name" })
+}
+
+export function listLinks() {
+    return pb.collection("links").getFullList({ sort: "-created" })
+}
+
+export function signInMessage(error) {
+    if (error.status === 0) return "Can't reach the server."
+    if (error.status === 400) return "Email or password is incorrect."
+    if (error.status === 429) return "Too many attempts. Wait a few seconds."
+    return "Couldn't sign in. Try again."
+}

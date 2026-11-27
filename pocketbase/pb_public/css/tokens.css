@@ -37,7 +37,7 @@
     --tap-target: 44px;
     --icon: 18px;  --icon-small: 16px;  --logo: 28px;
     --content-max: 1120px;  --card-min: 320px;
-    --search-width: 260px;  --drawer-width: 440px;
+    --search-width: 260px;  --drawer-width: 440px;  --login-width: 360px;
 
     --slide: .25s ease;
     --theme-fade: .3s;
