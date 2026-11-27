@@ -93,6 +93,6 @@ PocketBase listens on `127.0.0.1` only, so neither is reachable from other machi
 - Database changes are applied from `pocketbase/pb_migrations/` when the server starts.
   Changing a collection in the admin UI writes a new migration file there.
 - Edit categories in the admin UI, under **categories**. Deleting one moves its links to
-  Uncategorised. Uncategorised cannot be renamed or deleted, and `is_system` cannot be changed on
-  an existing category.
+  Uncategorised. Uncategorised cannot be renamed or deleted. It is the only category with
+  `is_system` set: the setting cannot be changed, and a new category cannot have it.
 - Local data lives in `pocketbase/pb_data/`, which is not committed.

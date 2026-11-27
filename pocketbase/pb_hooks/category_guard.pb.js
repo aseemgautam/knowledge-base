@@ -2,6 +2,16 @@
 
 // Model hooks, so these also apply to superusers working in the admin UI.
 
+onRecordCreate((e) => {
+    // The first one must be allowed, because the migration creates it.
+    if (e.record.getBool("is_system") &&
+        e.app.countRecords("categories", $dbx.hashExp({ is_system: true })) > 0) {
+        throw new BadRequestError("Only Uncategorised can have is_system set.")
+    }
+
+    e.next()
+}, "categories")
+
 onRecordUpdate((e) => {
     const before = e.record.original()
 
