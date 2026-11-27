@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Knowledge base</title>
+
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <!-- Order matters: app.js registers with Alpine, and plugins load before Alpine itself. -->
+    <script type="module" src="js/app.js"></script>
+    <script defer src="vendor/alpine-focus.min.js"></script>
+    <script defer src="vendor/alpine.min.js"></script>
+</head>
+<body x-data>
+    <header class="header">
+        <div class="header__inner">
+            <div class="brand">
+                <span class="brand__logo" aria-hidden="true">K</span>
+                <span class="brand__name">Knowledge base</span>
+            </div>
+            <input type="search" class="field search" aria-label="Search links" placeholder="Search links">
+            <button type="button" class="btn" aria-controls="menu-drawer"
+                    :aria-expanded="$store.app.drawer === 'menu'"
+                    @click="$store.app.openMenu($event)">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#menu"></use></svg>
+                <span>Menu</span>
+            </button>
+            <button type="button" class="btn btn--icon" aria-label="Toggle dark mode"
+                    @click="$store.app.toggleTheme()">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#contrast"></use></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="page">
+        <h1 class="page__title">Links</h1>
+
+        <div class="category-select">
+            <label for="category-filter" class="field-label">Category</label>
+            <select id="category-filter" class="field">
+                <template x-for="tab in $store.app.tabs" :key="tab.id">
+                    <option :value="tab.id" x-text="tab.label"></option>
+                </template>
+            </select>
+        </div>
+
+        <div class="tabs" role="group" aria-label="Filter by category">
+            <template x-for="tab in $store.app.tabs" :key="tab.id">
+                <button type="button" class="tab" :aria-pressed="$store.app.filter === tab.id"
+                        x-text="tab.label"></button>
+            </template>
+        </div>
+
+        <div class="grid">
+            <template x-for="link in $store.app.links" :key="link.id">
+                <article class="card" @click="$store.app.openDetails(link.id, $event)">
+                    <div class="card__header">
+                        <div class="card__heading">
+                            <span class="card__kind">
+                                <svg class="icon" role="img" :aria-label="$store.app.kindName(link)">
+                                    <use :href="$store.app.kindIcon(link)"></use>
+                                </svg>
+                            </span>
+                            <h2 class="card__title">
+                                <button type="button" class="card__open" x-text="link.title"></button>
+                                <span class="card__stars" x-show="$store.app.isRepo(link)"
+                                      x-text="$store.app.starsLabel(link)"></span>
+                            </h2>
+                        </div>
+                        <a class="btn btn--ghost card__external" target="_blank" rel="noopener noreferrer"
+                           aria-label="Open link in new tab" :href="link.url" @click.stop>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#external-link"></use></svg>
+                        </a>
+                    </div>
+                    <div class="card__release" x-show="$store.app.isRepo(link)">
+                        <svg class="icon icon--small" aria-hidden="true"><use href="icons.svg#tag"></use></svg>
+                        <span x-text="$store.app.releaseLabel(link)"></span>
+                    </div>
+                    <p class="card__summary" x-text="link.summary"></p>
+                    <div>
+                        <span class="label" :data-color="$store.app.categoryOf(link).color"
+                              x-text="$store.app.categoryOf(link).name"></span>
+                    </div>
+                </article>
+            </template>
+        </div>
+
+        <div class="empty" x-show="$store.app.links.length === 0" x-cloak>
+            Nothing here yet. Open the menu to add a link.
+        </div>
+    </main>
+
+    <div class="backdrop" aria-hidden="true" x-show="$store.app.drawer" x-cloak
+         x-transition:enter="fade" x-transition:enter-start="fade-out" x-transition:enter-end="fade-in"
+         x-transition:leave="fade" x-transition:leave-start="fade-in" x-transition:leave-end="fade-out"></div>
+
+    <div id="menu-drawer" class="drawer" role="dialog" aria-label="Menu" x-cloak
+         x-data="drawer('menu')" x-show="isOpen" x-trap.noreturn="isOpen" :aria-hidden="ariaHidden"
+         @keydown.escape.window="close()" @click.outside="closeOnBackdrop($event)"
+         x-transition:enter="slide" x-transition:enter-start="slide-out" x-transition:enter-end="slide-in"
+         x-transition:leave="slide" x-transition:leave-start="slide-in" x-transition:leave-end="slide-out">
+        <div class="drawer__header">
+            <h2 class="drawer__title">Menu</h2>
+            <button type="button" class="btn btn--ghost" aria-label="Close menu" x-ref="close" @click="close()">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#x"></use></svg>
+            </button>
+        </div>
+
+        <form class="form" @submit.prevent>
+            <h3 class="drawer__heading">Add a link</h3>
+            <div>
+                <label for="add-url" class="field-label">URL</label>
+                <input id="add-url" class="field" type="text" required placeholder="GitHub repo or web page">
+            </div>
+            <div>
+                <label for="add-title" class="field-label">Title</label>
+                <input id="add-title" class="field" type="text" required placeholder="Repo name or page title">
+            </div>
+            <div>
+                <label for="add-summary" class="field-label">Summary</label>
+                <input id="add-summary" class="field" type="text" required placeholder="One line on why it is useful">
+            </div>
+            <div>
+                <label for="add-description" class="field-label">Description (optional)</label>
+                <textarea id="add-description" class="field" rows="3"
+                          placeholder="Longer explanation, shown in the details panel"></textarea>
+            </div>
+            <div>
+                <label for="add-notes" class="field-label">Notes (optional)</label>
+                <textarea id="add-notes" class="field" rows="3"
+                          placeholder="Your own notes, ideas or caveats"></textarea>
+            </div>
+            <div>
+                <label for="add-category" class="field-label">Category</label>
+                <select id="add-category" class="field">
+                    <template x-for="category in $store.app.categories" :key="category.id">
+                        <option :value="category.id" :selected="category.is_system" x-text="category.name"></option>
+                    </template>
+                </select>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#plus"></use></svg>
+                <span>Add link</span>
+            </button>
+        </form>
+
+        <div class="section">
+            <h3 class="drawer__heading">GitHub stats</h3>
+            <button type="button" class="btn btn--start">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#refresh-cw"></use></svg>
+                <span>Refresh GitHub stats</span>
+            </button>
+            <span class="status">Last updated: never</span>
+        </div>
+
+        <div class="section">
+            <button type="button" class="btn btn--start">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#log-out"></use></svg>
+                <span>Sign out</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="details-drawer" class="drawer" role="dialog" aria-label="Link details" x-cloak
+         x-data="drawer('details')" x-show="isOpen" x-trap.noreturn="isOpen" :aria-hidden="ariaHidden"
+         @keydown.escape.window="close()" @click.outside="closeOnBackdrop($event)"
+         x-transition:enter="slide" x-transition:enter-start="slide-out" x-transition:enter-end="slide-in"
+         x-transition:leave="slide" x-transition:leave-start="slide-in" x-transition:leave-end="slide-out">
+        <div class="drawer__header drawer__header--details">
+            <h2 class="drawer__title" x-text="$store.app.selected.title"></h2>
+            <button type="button" class="btn btn--ghost" aria-label="Close details" x-ref="close" @click="close()">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#x"></use></svg>
+            </button>
+        </div>
+
+        <div class="meta">
+            <div>
+                <span class="label" :data-color="$store.app.categoryOf($store.app.selected).color"
+                      x-text="$store.app.categoryOf($store.app.selected).name"></span>
+            </div>
+            <span x-show="$store.app.isRepo($store.app.selected)"
+                  x-text="$store.app.statsLine($store.app.selected)"></span>
+            <span class="meta__url" x-text="$store.app.selected.url"></span>
+        </div>
+
+        <a class="btn btn--start" target="_blank" rel="noopener noreferrer" :href="$store.app.selected.url">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#external-link"></use></svg>
+            <span>Open link</span>
+        </a>
+
+        <div class="section section--fields">
+            <div>
+                <div class="field-label field-label--flush">Summary</div>
+                <p class="summary" x-text="$store.app.selected.summary"></p>
+            </div>
+            <div>
+                <label for="details-description" class="field-label">Description</label>
+                <textarea id="details-description" class="field" rows="4" placeholder="No description yet"
+                          :value="$store.app.selected.description"></textarea>
+            </div>
+            <div>
+                <label for="details-notes" class="field-label">Notes</label>
+                <textarea id="details-notes" class="field" rows="4" placeholder="No notes yet"
+                          :value="$store.app.selected.notes"></textarea>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn btn--primary" disabled>Save</button>
+                <span class="status" role="status"></span>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn--start btn--danger">Remove link</button>
+    </div>
+</body>
+</html>

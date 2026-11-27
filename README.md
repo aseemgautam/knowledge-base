@@ -3,15 +3,24 @@
 One web page for saving links to GitHub libraries and web pages, filed by category.
 PocketBase is the only backend. The specification is in [docs/build-prompt.md](docs/build-prompt.md).
 
-The web app is not built yet. So far the backend runs: database, access rules and admin UI.
+The backend runs: database, access rules and admin UI. The web app has its design only: it shows
+static sample data, with no sign-in yet. The menu, details panel and dark-mode toggle work.
+Search, filters and forms do nothing yet.
 
 ## Pinned versions
 
-| Component | Version |
-| --- | --- |
-| PocketBase | 0.42.3 |
+| Component | Version | File in `pocketbase/pb_public/` |
+| --- | --- | --- |
+| PocketBase | 0.42.3 | |
+| Alpine.js, CSP build (`@alpinejs/csp`) | 3.17.5 | `vendor/alpine.min.js` |
+| Alpine focus plugin (`@alpinejs/focus`) | 3.17.5 | `vendor/alpine-focus.min.js` |
+| PocketBase JavaScript SDK (`pocketbase`) | 0.29.0 | `vendor/pocketbase.umd.js` |
+| Lucide icons (`lucide-static`) | 1.72.0 | `icons.svg` |
 
-Do not run `./pocketbase update`, which moves off the pinned version.
+The vendored files are unchanged copies from the npm packages, so the page loads nothing from other
+sites. `icons.svg` holds only the icons in use, drawn with a 1.8 line width.
+
+Do not run `./pocketbase update`, which moves off the pinned PocketBase version.
 
 ## Setup
 
@@ -83,6 +92,7 @@ set -a; source ../.env; set +a; ./pocketbase serve
 
 | Address | What it is |
 | --- | --- |
+| <http://127.0.0.1:8090/> | Web app |
 | <http://127.0.0.1:8090/_/> | Admin UI |
 | <http://127.0.0.1:8090/api/> | REST API |
 
