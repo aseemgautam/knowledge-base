@@ -116,6 +116,16 @@ textarea.field {
     border-color: var(--danger);
 }
 
+/* A message right under the field it is about. */
+.field-error {
+    color: var(--danger);
+    font-size: var(--text-small);
+}
+
+.field-error:not(:empty) {
+    margin-top: var(--space-6px);
+}
+
 .status {
     color: var(--muted);
     font-size: var(--text-small);

@@ -6,6 +6,7 @@
     <title>Knowledge base</title>
 
     <script src="js/theme-init.js"></script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/components.css">
@@ -159,18 +160,24 @@
                                inputmode="url" autocapitalize="none" spellcheck="false"
                                x-ref="url" x-model="url" :readonly="busy"
                                :aria-invalid="isInvalid('url')" :aria-describedby="describedBy('url')">
+                        <p class="field-error" id="add-url-error" role="status" x-ref="urlError"
+                           x-text="errorFor('url')"></p>
                     </div>
                     <div>
                         <label for="add-title" class="field-label">Title</label>
                         <input id="add-title" class="field" type="text" required maxlength="120"
                                placeholder="Repo name or page title" x-ref="title" x-model="title" :readonly="busy"
                                :aria-invalid="isInvalid('title')" :aria-describedby="describedBy('title')">
+                        <p class="field-error" id="add-title-error" role="status" x-ref="titleError"
+                           x-text="errorFor('title')"></p>
                     </div>
                     <div>
                         <label for="add-summary" class="field-label">Summary</label>
                         <input id="add-summary" class="field" type="text" required maxlength="200"
                                placeholder="One line on why it is useful" x-ref="summary" x-model="summary" :readonly="busy"
                                :aria-invalid="isInvalid('summary')" :aria-describedby="describedBy('summary')">
+                        <p class="field-error" id="add-summary-error" role="status" x-ref="summaryError"
+                           x-text="errorFor('summary')"></p>
                     </div>
                     <div>
                         <label for="add-description" class="field-label">Description (optional)</label>
@@ -196,8 +203,8 @@
                         <svg class="icon" aria-hidden="true"><use href="icons.svg#plus"></use></svg>
                         <span>Add link</span>
                     </button>
-                    <p class="status" :class="failed ? 'status--error' : ''" id="add-message" role="status"
-                       x-text="message"></p>
+                    <p class="status" :class="failed ? 'status--error' : ''" role="status" x-ref="formMessage"
+                       x-text="formMessage"></p>
                 </form>
 
                 <div class="section" x-data="refresh">
@@ -206,7 +213,7 @@
                         <svg class="icon" aria-hidden="true"><use href="icons.svg#refresh-cw"></use></svg>
                         <span x-text="label"></span>
                     </button>
-                    <span class="status" role="status" x-text="lastUpdated"></span>
+                    <span class="status" role="status" x-show="$store.app.status === 'ready'" x-text="lastUpdated"></span>
                     <p class="status report" :class="failed ? 'status--error' : ''" role="status"
                        x-text="reportText"></p>
                 </div>

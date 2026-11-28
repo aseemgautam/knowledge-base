@@ -15,6 +15,7 @@ descriptions and notes, and fetch stars and release dates for GitHub repos.
 | Alpine focus plugin (`@alpinejs/focus`) | 3.17.5 | `vendor/alpine-focus.min.js` |
 | PocketBase JavaScript SDK (`pocketbase`) | 0.29.0 | `vendor/pocketbase.umd.js` |
 | Lucide icons (`lucide-static`) | 1.72.0 | `icons.svg` |
+| Node.js, for the tests only | 26.13.1 | |
 
 The vendored files are unchanged copies from the npm packages, so the page loads nothing from other
 sites. `icons.svg` holds only the icons in use, drawn with a 1.8 line width.
@@ -76,11 +77,11 @@ the app. Run these commands from `pocketbase/`.
 If this copy was used for development, its database holds throwaway accounts. Start clean by
 deleting `pocketbase/pb_data` and `pocketbase/.dev-credentials`. This erases all local data.
 
-1. Create your superuser. Use a strong password. The command stays in your shell history, so clear
-   it from there afterwards.
+1. Create your superuser. Use a strong password, of at least 8 characters, and keep the single
+   quotes around it. The command stays in your shell history, so clear it from there afterwards.
 
    ```bash
-   ./pocketbase superuser create YOUR_EMAIL YOUR_PASSWORD
+   ./pocketbase superuser create YOUR_EMAIL 'YOUR_PASSWORD'
    ```
 
 2. Start PocketBase, as described under [Run locally](#run-locally). The first run creates the
@@ -104,14 +105,15 @@ set -a; source ../.env; set +a; ./pocketbase serve
 | <http://127.0.0.1:8090/_/> | Admin UI |
 | <http://127.0.0.1:8090/api/> | REST API |
 
-PocketBase listens on `127.0.0.1` only, so none of these are reachable from other machines.
+PocketBase listens on `127.0.0.1` only, so none of these are reachable from other machines. It
+restarts itself when it sees a change to a file in `pb_hooks/`.
 
 Sign in to the web app with the owner account, not the superuser. A sign-in lasts 5 days and is
 renewed each time you open the app.
 
 ## Tests
 
-From the project root, with Node.js installed (tested with Node 26, no packages needed):
+From the project root, with Node.js installed (no packages needed):
 
 ```bash
 node --test
@@ -163,3 +165,22 @@ Capitals do not make it a different repository. Every other page, including a re
 and folders, is a web page. The server sets each link's `kind` from its address.
 
 The rules are in `pocketbase/pb_hooks/lib/link_url.js`.
+
+## Security policy
+
+The app runs under this Content-Security-Policy, with no inline code or styles and no requests to
+other sites. Alpine's CSP build means `unsafe-eval` is not needed.
+
+```text
+default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+```
+
+PocketBase does not send it for the app: the web server will, in the deployment step. Apply it to
+the app only. The admin UI under `/_/` sends its own, looser policy and needs that one.
+
+## Browsers and accessibility
+
+The app has been tested only in a Chromium browser. Firefox, Safari and Edge have not been tested.
+
+The page uses labelled controls, keyboard focus handling and visible focus outlines, but no
+accessibility check, keyboard-only pass or screen reader test has been completed.

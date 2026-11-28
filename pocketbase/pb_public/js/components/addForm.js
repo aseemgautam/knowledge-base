@@ -31,9 +31,18 @@ export function addForm() {
             return this.invalid === field
         },
 
-        // Links the message to the field at fault. null leaves the attribute off.
+        // Links the field at fault to its message. null leaves the attribute off.
         describedBy(field) {
-            return this.invalid === field ? "add-message" : null
+            return this.invalid === field ? `add-${field}-error` : null
+        },
+
+        // A message about a field goes right under it. The rest go under the button.
+        errorFor(field) {
+            return this.invalid === field ? this.message : ""
+        },
+
+        get formMessage() {
+            return this.invalid ? "" : this.message
         },
 
         async submit() {
@@ -59,6 +68,7 @@ export function addForm() {
                 Object.assign(this, BLANK)
                 this.chooseDefaultCategory()
                 this.message = `Added: ${link.title}.`
+                this.reveal("formMessage")
             } catch (error) {
                 this.fail(failureProblem(error, "Couldn't add the link. Try again."))
             } finally {
@@ -71,6 +81,12 @@ export function addForm() {
             this.invalid = field
             this.message = message
             if (field) this.$refs[field].focus()
+            this.reveal(field ? `${field}Error` : "formMessage")
+        },
+
+        // Scrolls the menu just far enough to show a message, once it is on the page.
+        reveal(ref) {
+            this.$nextTick(() => this.$refs[ref].scrollIntoView({ block: "nearest" }))
         },
     }
 }
