@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 import {
-    displayUrl, failureProblem, filterLinks, formatDate, isWebUrl, newLinkProblem, repoStats,
+    displayUrl, failureProblem, filterLinks, formatDate, isWebUrl, newLinkProblem, refreshFailure, refreshReport,
+    repoStats, statsSummary, timeAgo,
 } from "../pocketbase/pb_public/js/utils.js"
 
 test("isWebUrl accepts only http and https", () => {
@@ -119,4 +120,51 @@ test("failureProblem explains why the server refused", () => {
     assert.deepEqual(failureProblem({ status: 0 }, "Failed."), { field: "", message: "Can't reach the server." })
     assert.deepEqual(failureProblem({ status: 500, response: {} }, "Failed."), { field: "", message: "Failed." })
     assert.deepEqual(failureProblem(refused("something_else"), "Failed."), { field: "", message: "Failed." })
+})
+
+const NOW = Date.parse("2026-11-28T12:00:00Z")
+const HOUR = 60 * 60 * 1000
+const repo = (hoursAgo) => ({
+    kind: "github",
+    stats_updated_at: hoursAgo === undefined ? "" : new Date(NOW - hoursAgo * HOUR).toISOString().replace("T", " "),
+})
+
+test("timeAgo counts in minutes, hours and days", () => {
+    assert.equal(timeAgo(-5000), "just now")
+    assert.equal(timeAgo(59 * 1000), "just now")
+    assert.equal(timeAgo(60 * 1000), "1 minute ago")
+    assert.equal(timeAgo(59 * 60 * 1000), "59 minutes ago")
+    assert.equal(timeAgo(HOUR), "1 hour ago")
+    assert.equal(timeAgo(47 * HOUR), "1 day ago")
+    assert.equal(timeAgo(72 * HOUR), "3 days ago")
+})
+
+test("statsSummary shows the newest fetch and how many repos are due", () => {
+    assert.equal(statsSummary([], NOW), "Last updated: never")
+    assert.equal(statsSummary([repo()], NOW), "Last updated: never · 1 repo due")
+    assert.equal(statsSummary([repo(3), repo(10)], NOW), "Last updated: 3 hours ago")
+    assert.equal(statsSummary([repo(50), repo(3), repo()], NOW), "Last updated: 3 hours ago · 2 repos due")
+    assert.equal(statsSummary([repo(48)], NOW), "Last updated: 2 days ago")
+    assert.equal(statsSummary([repo(48.01)], NOW), "Last updated: 2 days ago · 1 repo due")
+    assert.equal(statsSummary([{ kind: "web", stats_updated_at: "" }], NOW), "Last updated: never")
+})
+
+const summary = (fields) => ({ due: 3, errors: 0, message: "", not_found_titles: [], ...fields })
+
+test("refreshReport lists only what needs saying", () => {
+    assert.deepEqual(refreshReport(summary({})), [])
+    assert.deepEqual(refreshReport(summary({ due: 0 })), ["All stats are up to date."])
+    assert.deepEqual(refreshReport(summary({ errors: 1, not_found_titles: ["old", "gone"] })),
+        ["Couldn't update 1 repo.", "Not found on GitHub: old, gone"])
+    assert.deepEqual(refreshReport(summary({ errors: 2, message: "GitHub rejected the token." })),
+        ["GitHub rejected the token.", "Couldn't update 2 repos."])
+})
+
+test("refreshFailure passes on why the server refused", () => {
+    const refused = (status, message) => ({ status, response: { message } })
+    assert.equal(refreshFailure(refused(429, "Wait 40 seconds before refreshing again.")),
+        "Wait 40 seconds before refreshing again.")
+    assert.equal(refreshFailure(refused(409, "A refresh is already running.")), "A refresh is already running.")
+    assert.equal(refreshFailure({ status: 0 }), "Can't reach the server.")
+    assert.equal(refreshFailure(refused(500, "Something internal.")), "Couldn't update the stats. Try again.")
 })

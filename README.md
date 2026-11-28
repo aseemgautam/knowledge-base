@@ -3,8 +3,8 @@
 One web page for saving links to GitHub libraries and web pages, filed by category.
 PocketBase is the only backend. The specification is in [docs/build-prompt.md](docs/build-prompt.md).
 
-You can sign in, browse your links by category, search them, add and remove links, and edit their
-descriptions and notes. GitHub stats are not fetched yet.
+You can sign in, browse your links by category, search them, add and remove links, edit their
+descriptions and notes, and fetch stars and release dates for GitHub repos.
 
 ## Pinned versions
 
@@ -51,13 +51,22 @@ For another platform, change the file name and take its checksum from
 
 | Name | Purpose |
 | --- | --- |
-| `GITHUB_TOKEN` | GitHub token with no permissions, for the GitHub stats job. Not used yet. |
+| `GITHUB_TOKEN` | GitHub token with no permissions, for [GitHub stats](#github-stats) |
 
-From the project root, copy the example file and fill it in. `.env` is never committed.
+Only public data is read, but GitHub requires a token. To create one:
+
+1. On GitHub, select your picture, **Settings**, **Developer settings**, **Personal access tokens**,
+   **Tokens (classic)**, **Generate new token (classic)**.
+2. Name it, choose an expiry date, tick no boxes, and select **Generate token**.
+
+From the project root, copy the example file, then paste the token after `GITHUB_TOKEN=` in `.env`.
+`.env` is never committed.
 
 ```bash
-cp .env.example .env
+cp -n .env.example .env
 ```
+
+The server reads the token when it starts, so restart it after changing `.env`.
 
 ## First run: create your accounts
 
@@ -118,6 +127,24 @@ node --test
 - [Link addresses](#link-addresses) are checked and tidied by the server, so the rules apply to
   the app, the admin UI and the API alike.
 - Local data lives in `pocketbase/pb_data/`, which is not committed.
+
+## GitHub stats
+
+Nothing is fetched automatically. **Menu**, then **Update GitHub stats**, fetches stars and the
+latest release date for the repos that are due: those never fetched, or last fetched more than 48
+hours ago. Under the button are the time of the last fetch and how many repos are due.
+
+- One refresh runs at a time, and at most one every 60 seconds. Restarting the server resets that.
+- GitHub is asked about 50 repos per request. A failed request is retried once, then reported, and
+  changes nothing.
+- A repo GitHub cannot find keeps its old numbers, is marked on its card and is listed under the
+  button. It is checked again after 48 hours.
+- A repo with any other error keeps its old numbers and stays due.
+- A repo with tags but no published release shows "No releases".
+- The server logs counts only, and the token is sent nowhere but to GitHub.
+
+The same refresh is `POST /api/kb/refresh`, for signed-in users only. The rules are in
+`pocketbase/pb_hooks/lib/github.js`.
 
 ## Link addresses
 

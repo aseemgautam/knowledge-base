@@ -1,6 +1,8 @@
 // Pure functions only: these are also tested in Node.
 
 const NO_DATA = "–"
+const MINUTE = 60 * 1000
+const DUE_AFTER = 48 * 60 * MINUTE
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const WARNINGS = {
     not_found: "Repo not found on GitHub",
@@ -24,9 +26,14 @@ export function displayUrl(url) {
     return url.replace(/^https:\/\//i, "")
 }
 
-// PocketBase sends dates as "2026-11-12 10:00:00.000Z". The day is shown in UTC.
+// PocketBase sends dates as "2026-11-12 10:00:00.000Z".
+function readDate(value) {
+    return new Date(value.replace(" ", "T"))
+}
+
+// The day is shown in UTC.
 export function formatDate(value) {
-    const date = new Date(value.replace(" ", "T"))
+    const date = readDate(value)
     if (Number.isNaN(date.getTime())) return NO_DATA
     return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`
 }
@@ -82,6 +89,49 @@ export function failureProblem(error, fallback) {
     if (error.status === 0) return { field: "", message: "Can't reach the server." }
     const message = URL_MESSAGES[error.response?.data?.url?.code]
     return message ? { field: "url", message } : { field: "", message: fallback }
+}
+
+function counted(count, noun) {
+    return `${count} ${noun}${count === 1 ? "" : "s"}`
+}
+
+export function timeAgo(milliseconds) {
+    const minutes = Math.floor(milliseconds / MINUTE)
+    // Also covers a server clock slightly ahead of this one.
+    if (minutes < 1) return "just now"
+    if (minutes < 60) return `${counted(minutes, "minute")} ago`
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `${counted(hours, "hour")} ago`
+    return `${counted(Math.floor(hours / 24), "day")} ago`
+}
+
+// The newest fetch among the links, and how many repos the button would fetch now. The server
+// decides what is due by the same rule: never fetched, or not for 48 hours.
+export function statsSummary(links, now) {
+    const times = links
+        .filter((link) => link.kind === "github")
+        .map((link) => readDate(link.stats_updated_at).getTime())
+    const fetched = times.filter((time) => !Number.isNaN(time))
+    const last = fetched.length > 0 ? timeAgo(now - Math.max(...fetched)) : "never"
+    const due = times.filter((time) => Number.isNaN(time) || now - time > DUE_AFTER).length
+    return due > 0 ? `Last updated: ${last} · ${counted(due, "repo")} due` : `Last updated: ${last}`
+}
+
+// What to say after a refresh. Nothing if every due repo was updated.
+export function refreshReport({ due, errors, message, not_found_titles: missing }) {
+    if (due === 0) return ["All stats are up to date."]
+    const lines = []
+    if (message) lines.push(message)
+    if (errors > 0) lines.push(`Couldn't update ${counted(errors, "repo")}.`)
+    if (missing.length > 0) lines.push(`Not found on GitHub: ${missing.join(", ")}`)
+    return lines
+}
+
+// What to say when the server did not run a refresh. For these statuses it explains why itself.
+export function refreshFailure(error) {
+    if (error.status === 0) return "Can't reach the server."
+    if ([409, 429, 503].includes(error.status) && error.response?.message) return error.response.message
+    return "Couldn't update the stats. Try again."
 }
 
 // An empty search matches everything. "all" is every category.

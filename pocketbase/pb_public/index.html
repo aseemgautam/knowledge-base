@@ -200,13 +200,15 @@
                        x-text="message"></p>
                 </form>
 
-                <div class="section">
+                <div class="section" x-data="refresh">
                     <h3 class="drawer__heading">GitHub stats</h3>
-                    <button type="button" class="btn btn--start">
+                    <button type="button" class="btn btn--start" :aria-disabled="unavailable" @click="run">
                         <svg class="icon" aria-hidden="true"><use href="icons.svg#refresh-cw"></use></svg>
-                        <span>Refresh GitHub stats</span>
+                        <span x-text="label"></span>
                     </button>
-                    <span class="status">Last updated: never</span>
+                    <span class="status" role="status" x-text="lastUpdated"></span>
+                    <p class="status report" :class="failed ? 'status--error' : ''" role="status"
+                       x-text="reportText"></p>
                 </div>
 
                 <div class="section">

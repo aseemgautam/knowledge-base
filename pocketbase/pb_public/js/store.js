@@ -153,6 +153,20 @@ export const appStore = {
         }
     },
 
+    // Resolves to what the server did. Only the stats are copied onto the loaded links, so notes saved
+    // in the meantime are not overwritten.
+    async refreshStats() {
+        const summary = await api.refreshStats()
+        const fetched = new Map((await api.listLinks()).map((link) => [link.id, link]))
+        this.links = this.links.map((link) => {
+            const fresh = fetched.get(link.id)
+            if (!fresh) return link
+            const { stars, latest_release_at, stats_status, stats_updated_at } = fresh
+            return { ...link, stars, latest_release_at, stats_status, stats_updated_at }
+        })
+        return summary
+    },
+
     // Takes a link off the screen, closing its panel if that is open.
     dropLink(id) {
         const link = this.links.find((candidate) => candidate.id === id)

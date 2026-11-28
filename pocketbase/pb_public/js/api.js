@@ -53,6 +53,11 @@ export function deleteLink(id) {
     return pb.collection("links").delete(id)
 }
 
+// Fetches GitHub stats for the repos that are due. Resolves to counts of what happened.
+export function refreshStats() {
+    return pb.send("/api/kb/refresh", { method: "POST" })
+}
+
 export function signInMessage(error) {
     if (error.status === 0) return "Can't reach the server."
     if (error.status === 400) return "Email or password is incorrect."

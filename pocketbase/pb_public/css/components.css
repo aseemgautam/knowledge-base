@@ -483,6 +483,16 @@ textarea.field {
     gap: var(--space-4);
 }
 
+/* One line for each thing to report. Cancels the section gap while there is none. */
+.report {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.report:empty {
+    margin-top: calc(-1 * var(--space-3));
+}
+
 .meta {
     display: flex;
     flex-direction: column;
