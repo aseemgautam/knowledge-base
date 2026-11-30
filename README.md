@@ -1,4 +1,4 @@
-# AI knowledge base
+# Knowledge base
 
 One web page for saving links to GitHub libraries and web pages, filed by category.
 PocketBase is the only backend. The specification is in [docs/build-prompt.md](docs/build-prompt.md).
