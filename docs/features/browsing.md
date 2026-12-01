@@ -1,0 +1,68 @@
+# Browsing
+
+## Purpose
+
+Helps you find a saved link by its category, title or address.
+
+## How it behaves
+
+**Categories**
+
+- Tabs show **All** and each category, with the number of links in each. Searching does not change
+  the numbers.
+- On screens narrower than 1024px, a **Category** dropdown replaces the tabs.
+- Their order is set in [Categories](categories.md).
+
+**Search**
+
+- Filters the chosen category by title and address, ignoring capitals. The leading `https://` is not
+  searched, and nor are the summary, description or notes.
+- The box says where it is searching, such as "Search in Skills".
+- Results change shortly after you stop typing.
+
+**Cards**
+
+- The newest link comes first.
+- A card shows an icon (a branch for a GitHub repo, a globe for a web page), the title, the summary
+  and the category in its colour. Repos also show [GitHub stats](github-stats.md).
+- The arrow icon opens the link in a new tab. Clicking elsewhere on the card opens
+  [Link details](link-details.md).
+
+**Panels**
+
+- The menu and link details slide in from the right, one at a time.
+- To close a panel, use its close button, press Esc or click the dimmed page.
+- If your system asks for reduced motion, panels don't slide.
+
+**Dark mode**
+
+- The button in the header switches between light and dark.
+- The app follows your system setting until you choose. Your choice is remembered in that browser.
+
+**Reloading**
+
+The chosen category and the search start afresh when you reload. Changes made elsewhere, such as in
+the admin UI or on another device, appear after a reload.
+
+## What happens when it fails
+
+| Message | When |
+|---|---|
+| "Loading links…" | The links are on their way |
+| "Couldn't load your links." with **Try again** | Loading failed |
+| "No links match your search." | The category has links, but none match |
+| "Nothing here yet. Open the menu to add a link." | The category is empty |
+
+Tabs, search and cards appear only after loading succeeds.
+
+## Where the code is
+
+| File (under `pocketbase/` unless shown) | What it does |
+|---|---|
+| `pb_public/index.html` | Header, tabs, dropdown, search, cards and panels |
+| `pb_public/js/store.js` | Chosen category, search, messages, panels and theme |
+| `pb_public/js/utils.js` | The search rule |
+| `pb_public/js/components/drawer.js` | Opening and closing panels |
+| `pb_public/js/theme-init.js` | Applies the theme before the page appears |
+| `pb_public/css/` | Layout, the 1024px switch and light and dark colours |
+| `tests/utils.test.js` (project root) | Tests |

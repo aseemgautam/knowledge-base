@@ -1,10 +1,9 @@
 # Knowledge base
 
 One web page for saving links to GitHub libraries and web pages, filed by category.
-PocketBase is the only backend. The specification is in [docs/build-prompt.md](docs/build-prompt.md).
-
-You can sign in, browse your links by category, search them, add and remove links, edit their
-descriptions and notes, and fetch stars and release dates for GitHub repos.
+PocketBase is the only backend. What the app does is described in
+[docs/features](docs/features/README.md), and what each file does in the
+[code map](docs/code-map.md).
 
 ## Pinned versions
 
@@ -52,7 +51,7 @@ For another platform, change the file name and take its checksum from
 
 | Name | Purpose |
 | --- | --- |
-| `GITHUB_TOKEN` | GitHub token with no permissions, for [GitHub stats](#github-stats) |
+| `GITHUB_TOKEN` | GitHub token with no permissions, for [GitHub stats](docs/features/github-stats.md) |
 
 Only public data is read, but GitHub requires a token. To create one:
 
@@ -108,8 +107,7 @@ set -a; source ../.env; set +a; ./pocketbase serve
 PocketBase listens on `127.0.0.1` only, so none of these are reachable from other machines. It
 restarts itself when it sees a change to a file in `pb_hooks/`.
 
-Sign in to the web app with the owner account, not the superuser. A sign-in lasts 5 days and is
-renewed each time you open the app.
+Sign in to the web app with the owner account, not the superuser.
 
 ## Tests
 
@@ -123,48 +121,7 @@ node --test
 
 - Database changes are applied from `pocketbase/pb_migrations/` when the server starts.
   Changing a collection in the admin UI writes a new migration file there.
-- Edit categories in the admin UI, under **categories**. Deleting one moves its links to
-  Uncategorised. Uncategorised cannot be renamed or deleted. It is the only category with
-  `is_system` set: the setting cannot be changed, and a new category cannot have it.
-- [Link addresses](#link-addresses) are checked and tidied by the server, so the rules apply to
-  the app, the admin UI and the API alike.
 - Local data lives in `pocketbase/pb_data/`, which is not committed.
-
-## GitHub stats
-
-Nothing is fetched automatically. **Menu**, then **Update GitHub stats**, fetches stars and the
-latest release date for the repos that are due: those never fetched, or last fetched more than 48
-hours ago. Under the button are the time of the last fetch and how many repos are due.
-
-- One refresh runs at a time, and at most one every 60 seconds. Restarting the server resets that.
-- GitHub is asked about 50 repos per request. A failed request is retried once, then reported, and
-  changes nothing.
-- A repo GitHub cannot find keeps its old numbers, is marked on its card and is listed under the
-  button. It is checked again after 48 hours.
-- A repo with any other error keeps its old numbers and stays due.
-- A repo with tags but no published release shows "No releases".
-- The server logs counts only, and the token is sent nowhere but to GitHub.
-
-The same refresh is `POST /api/kb/refresh`, for signed-in users only. The rules are in
-`pocketbase/pb_hooks/lib/github.js`.
-
-## Link addresses
-
-Only `https` links can be saved. An address holding a user name or password is refused.
-
-A new or changed address is tidied before the check for duplicates:
-
-- Spaces around it are removed, and `https` and the domain are lower-cased.
-- The standard port, `:443`, is removed.
-- A bare domain ends with `/`. A longer path does not.
-- What follows `?` or `#` is kept. Addresses with and without `www.` are different links.
-
-A GitHub repository (an owner and a repo name, nothing more) is saved as
-`https://github.com/Owner/Repo`, without `www.`, `.git`, a final `/` or anything after `?` or `#`.
-Capitals do not make it a different repository. Every other page, including a repository's issues
-and folders, is a web page. The server sets each link's `kind` from its address.
-
-The rules are in `pocketbase/pb_hooks/lib/link_url.js`.
 
 ## Security policy
 

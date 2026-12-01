@@ -1,0 +1,65 @@
+# Code map
+
+What each file does. For what the app does, see the [feature files](features/README.md).
+
+Update this file when you add, remove or rename a file, or change its job.
+
+## Server: `pocketbase/`
+
+| File | Job |
+|---|---|
+| `pb_migrations/1795777137_init.js` | Creates the collections, access rules and starting categories, turns sign-up off and rate limiting on |
+| `pb_hooks/link_rules.pb.js` | Applies the rules when a link is saved: trims text, tidies the address, refuses duplicate repos and sets defaults |
+| `pb_hooks/category_guard.pb.js` | Protects Uncategorised, and moves links there when their category is deleted |
+| `pb_hooks/github_sync.pb.js` | Runs a GitHub stats update when the app asks for one |
+| `pb_hooks/lib/link_url.js` | Reads and tidies a link address, and tells GitHub repos from web pages |
+| `pb_hooks/lib/github.js` | Decides which repos are due, asks GitHub and reads the replies |
+
+## Web app: `pocketbase/pb_public/`
+
+| File | Job |
+|---|---|
+| `index.html` | The page's markup: sign-in screen, header, cards and both panels |
+| `js/app.js` | Starting point: registers the shared state and components with Alpine |
+| `js/store.js` | Holds what the page's parts share, such as links, categories, search, the open panel and the theme, and the actions that change them |
+| `js/api.js` | Talks to PocketBase |
+| `js/utils.js` | Functions that only turn input into a result: address checks, search, dates and messages |
+| `js/theme-init.js` | Applies light or dark mode before the page appears |
+| `js/components/login.js` | The sign-in form |
+| `js/components/addForm.js` | The form for adding a link |
+| `js/components/details.js` | Editing and removing a link in its panel |
+| `js/components/drawer.js` | Opening and closing a panel |
+| `js/components/refresh.js` | The **Update GitHub stats** button |
+| `css/tokens.css` | Colours for light and dark, fonts, sizes and spacing |
+| `css/base.css` | Defaults for plain page elements, focus outlines and reduced motion |
+| `css/components.css` | Styles for the parts of the page, such as buttons, fields, cards and panels |
+| `icons.svg` | The icons the page uses |
+| `favicon.svg` | The browser tab icon |
+
+### Libraries: `vendor/`
+
+Unchanged copies, at the versions in the [project README](../README.md). Don't edit them.
+
+| File | Library |
+|---|---|
+| `vendor/alpine.min.js` | Alpine.js, which connects the page to the code (CSP build) |
+| `vendor/alpine-focus.min.js` | Alpine plugin that keeps keyboard focus inside an open panel |
+| `vendor/pocketbase.umd.js` | PocketBase JavaScript SDK |
+
+## Tests: `tests/`
+
+| File | Tests |
+|---|---|
+| `utils.test.js` | `js/utils.js` |
+| `link_url.test.js` | `pb_hooks/lib/link_url.js` |
+| `github.test.js` | `pb_hooks/lib/github.js` |
+
+## Project root
+
+| File | Job |
+|---|---|
+| `README.md` | Setting up and running the project |
+| `AGENTS.md` | How coding agents should work on the project |
+| `.env.example` | Template for `.env`, which holds the GitHub token |
+| `.gitignore` | Keeps local data, secrets and the PocketBase program out of Git |
+| `.github/workflows/deploy.yml` | On a push to `main`, runs the tests and then deploys |
