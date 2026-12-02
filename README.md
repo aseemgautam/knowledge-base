@@ -15,6 +15,7 @@ PocketBase is the only backend. What the app does is described in
 | PocketBase JavaScript SDK (`pocketbase`) | 0.29.0 | `vendor/pocketbase.umd.js` |
 | Lucide icons (`lucide-static`) | 1.72.0 | `icons.svg` |
 | Node.js, for the tests only | 26.13.1 | |
+| Playwright (`@playwright/test`), for the browser tests only | 1.65.2 | |
 
 The vendored files are unchanged copies from the npm packages, so the page loads nothing from other
 sites. `icons.svg` holds only the icons in use, drawn with a 1.8 line width.
@@ -111,11 +112,43 @@ Sign in to the web app with the owner account, not the superuser.
 
 ## Tests
 
-From the project root, with Node.js installed (no packages needed):
+**Unit tests.** From the project root, with Node.js installed (no packages needed):
 
 ```bash
 node --test
 ```
+
+**Browser tests.** These drive the page in Chromium with Playwright. They need the PocketBase
+program from [Setup](#setup). Install the packages and the browser once:
+
+```bash
+npm ci
+```
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm run e2e
+```
+
+The tests start their own PocketBase on port 8191 with a temporary data folder and throwaway
+accounts, so your server and data are left alone. Playwright and the tests are not part of the
+page, which still loads no packages. The test cases are in [docs/tests](docs/tests/adding-links.tests.md).
+
+A passing run keeps no evidence by default. To keep a trace and open the report:
+
+```bash
+npx playwright test --trace on --reporter=list,html
+```
+
+```bash
+npx playwright show-report
+```
+
+On GitHub, a push to `main` runs both kinds before deploying, and a failed browser run uploads its
+report as a workflow artifact.
 
 ## Data
 

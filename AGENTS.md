@@ -17,13 +17,16 @@ and the docs disagree, ask the owner which is right.
 
 ## Testing a change
 
-- Run `node --test`.
+- Run `node --test`, and `npm run e2e` for the browser tests. The browser tests start their own
+  server on port 8191 with a temporary data folder.
+- Name each browser test after its case in `docs/tests/`, such as `AL-30: ...`.
 - To try the app, use another port and a temporary data folder (`--http`,
   `--dir`), leaving the owner's server and data alone.
 
 ## Code rules
 
-- No build step, npm packages or requests to outside sites from the page.
+- No build step, npm packages or requests to outside sites from the page. The only npm package is
+  Playwright, for the browser tests.
 - Ask before adding a library or changing a pinned version. Never run
   `./pocketbase update`.
 - Read the docs for the pinned PocketBase version before using its API.
@@ -58,7 +61,7 @@ and the docs disagree, ask the owner which is right.
 
 ## Deployment
 
-Every push to `main` runs the tests and then deploys over SSH
+Every push to `main` runs the unit and browser tests and then deploys over SSH
 (`.github/workflows/deploy.yml`). Never push unless the owner asks.
 
 ## Working with the owner
