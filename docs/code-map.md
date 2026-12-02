@@ -54,12 +54,31 @@ Unchanged copies, at the versions in the [project README](../README.md). Don't e
 | `link_url.test.js` | `pb_hooks/lib/link_url.js` |
 | `github.test.js` | `pb_hooks/lib/github.js` |
 
+## Browser tests: `e2e/`
+
+Playwright tests, run with `npm run e2e`. They start their own PocketBase on port 8191 with a
+temporary data folder.
+
+| File | Job |
+|---|---|
+| `global.setup.js` | Starts the throwaway PocketBase and creates its test accounts, and removes both afterwards |
+| `auth.setup.js` | Signs in once and saves the session for the other tests |
+| `adding-links.spec.js` | Tests for [adding links](tests/adding-links.tests.md), by test case number |
+
+## Test cases: `docs/tests/`
+
+| File | Job |
+|---|---|
+| `adding-links.tests.md` | Test cases for [adding links](features/adding-links.md), written before they are automated |
+
 ## Project root
 
 | File | Job |
 |---|---|
 | `README.md` | Setting up and running the project |
 | `AGENTS.md` | How coding agents should work on the project |
+| `package.json`, `package-lock.json` | The Playwright version, for the browser tests only |
+| `playwright.config.js` | Settings for the browser tests |
 | `.env.example` | Template for `.env`, which holds the GitHub token |
 | `.gitignore` | Keeps local data, secrets and the PocketBase program out of Git |
 | `.github/workflows/deploy.yml` | On a push to `main`, runs the tests and then deploys |
