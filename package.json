@@ -1,0 +1,26 @@
+{
+  "name": "knowledgebase",
+  "version": "1.0.0",
+  "description": "One web page for saving links to GitHub libraries and web pages, filed by category. PocketBase is the only backend. What the app does is described in [docs/features](docs/features/README.md), and what each file does in the [code map](docs/code-map.md).",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+		"e2e": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aseemgautam/knowledge-base.git"
+  },
+  "keywords": [],
+  "bugs": {
+    "url": "https://github.com/aseemgautam/knowledge-base/issues"
+  },
+  "homepage": "https://github.com/aseemgautam/knowledge-base#readme",
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
