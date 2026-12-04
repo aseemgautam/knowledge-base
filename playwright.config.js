@@ -9,7 +9,7 @@ module.exports = defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:8191',
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    screenshot: process.env.E2E_EVIDENCE ? 'on' : 'only-on-failure',
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.js/ },

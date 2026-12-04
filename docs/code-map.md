@@ -79,6 +79,8 @@ temporary data folder.
 | `AGENTS.md` | How coding agents should work on the project |
 | `package.json`, `package-lock.json` | The Playwright version, for the browser tests only |
 | `playwright.config.js` | Settings for the browser tests |
+| `.claude/agents/playwright-verifier.md` | A Claude Code agent that checks browser test results against the test cases |
+| `.claude/commands/run-and-verify-test-case.md` | The `/run-and-verify-test-case` command: runs one case, has the agent check it, and saves its verdict in `e2e-reports/` |
 | `.env.example` | Template for `.env`, which holds the GitHub token |
 | `.gitignore` | Keeps local data, secrets and the PocketBase program out of Git |
 | `.github/workflows/deploy.yml` | On a push to `main`, runs the tests and then deploys |

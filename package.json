@@ -9,7 +9,8 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-		"e2e": "playwright test"
+		"e2e": "playwright test",
+		"e2e:evidence": "E2E_EVIDENCE=1 PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/results.json PLAYWRIGHT_HTML_OUTPUT_DIR=e2e-reports/$(date +%Y-%m-%d_%H-%M-%S)${E2E_LABEL:+_$E2E_LABEL} PLAYWRIGHT_HTML_OPEN=never playwright test --trace on --reporter=list,json,html"
   },
   "repository": {
     "type": "git",
