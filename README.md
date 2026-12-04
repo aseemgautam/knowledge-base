@@ -137,15 +137,30 @@ The tests start their own PocketBase on port 8191 with a temporary data folder a
 accounts, so your server and data are left alone. Playwright and the tests are not part of the
 page, which still loads no packages. The test cases are in [docs/tests](docs/tests/adding-links.tests.md).
 
-A passing run keeps no evidence by default. To keep a trace and open the report:
+A passing run of `npm run e2e` keeps no evidence. To keep traces, screenshots and an HTML report:
 
 ```bash
-npx playwright test --trace on --reporter=list,html
+npm run e2e:evidence
 ```
 
+Each such run writes its report to a new folder in `e2e-reports/`, named by date and time. To run
+one test case and add its number to the folder name:
+
 ```bash
-npx playwright show-report
+E2E_LABEL=AL-30 npm run e2e:evidence -- -g "AL-30"
 ```
+
+To open a report, replace `FOLDER_NAME` with a folder from `e2e-reports/`:
+
+```bash
+npx playwright show-report e2e-reports/FOLDER_NAME
+```
+
+In Claude Code, `/run-and-verify-test-case AL-30` runs the case, has the `playwright-verifier` agent
+check the result against the test case, and saves the verdict as `verdict.md` in the report folder.
+
+Git ignores `e2e-reports/`. Traces can hold the throwaway account's sign-in data, so check a report
+before sharing it.
 
 On GitHub, a push to `main` runs both kinds before deploying, and a failed browser run uploads its
 report as a workflow artifact.

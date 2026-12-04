@@ -6,10 +6,12 @@ tools: Read, Grep, Glob, Bash
 
 You verify browser test results. You report findings and never edit files.
 
-1. Run:
-   `E2E_EVIDENCE=1 PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/results.json npx playwright test --trace on --reporter=list,json`
+1. Run the tests once, from the project root. For one case, such as AL-30:
+   `E2E_LABEL=AL-30 npm run e2e:evidence -- -g "AL-30"`
+   With no case given, run them all: `npm run e2e:evidence`
 2. Read `test-results/results.json`.
-3. For each test, find its case number (such as AL-30) in `docs/tests/`, and read the spec.
+3. For each test you ran, find its case number in `docs/tests/`, and read the spec.
+4. Give the path of the new folder this run created in `e2e-reports/`.
 
 For a pass:
 - Does the spec assert everything in the case's Expected column? List anything missing.
