@@ -53,6 +53,13 @@ Unchanged copies, at the versions in the [project README](../README.md). Don't e
 | `utils.test.js` | `js/utils.js` |
 | `link_url.test.js` | `pb_hooks/lib/link_url.js` |
 | `github.test.js` | `pb_hooks/lib/github.js` |
+| `changed_cases.test.js` | `scripts/changed-cases.mjs` |
+
+## Scripts: `scripts/`
+
+| File | Job |
+|---|---|
+| `changed-cases.mjs` | Says whether a test case or its documented row changed since `main`, from the changed lines in `git diff`. The test-case command uses it to skip the verifier agent when nothing changed |
 
 ## Browser tests: `e2e/`
 
@@ -69,7 +76,7 @@ temporary data folder.
 
 | File | Job |
 |---|---|
-| `adding-links.tests.md` | Test cases for [adding links](features/adding-links.md), written before they are automated |
+| `adding-links.tests.md` | Test cases for [adding links](features/adding-links.md), each with the level it is best tested at: Unit, API or Browser |
 
 ## Project root
 
@@ -79,8 +86,8 @@ temporary data folder.
 | `AGENTS.md` | How coding agents should work on the project |
 | `package.json`, `package-lock.json` | The Playwright version, for the browser tests only |
 | `playwright.config.js` | Settings for the browser tests |
-| `.claude/agents/playwright-verifier.md` | A Claude Code agent that checks browser test results against the test cases |
-| `.claude/commands/run-and-verify-test-case.md` | The `/run-and-verify-test-case` command: runs one case, has the agent check it, and saves its verdict in `e2e-reports/` |
+| `.claude/agents/playwright-verifier.md` | A Claude Code agent that reviews one browser test against its test case, and explains a failure |
+| `.claude/commands/run-and-verify-test-case.md` | The `/run-and-verify-test-case` command: runs one case, calls the agent when the test failed or changed, and saves a verdict in `e2e-reports/` |
 | `.env.example` | Template for `.env`, which holds the GitHub token |
 | `.gitignore` | Keeps local data, secrets and the PocketBase program out of Git |
 | `.github/workflows/deploy.yml` | On a push to `main`, runs the tests and then deploys |

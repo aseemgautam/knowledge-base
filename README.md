@@ -156,8 +156,12 @@ To open a report, replace `FOLDER_NAME` with a folder from `e2e-reports/`:
 npx playwright show-report e2e-reports/FOLDER_NAME
 ```
 
-In Claude Code, `/run-and-verify-test-case AL-30` runs the case, has the `playwright-verifier` agent
-check the result against the test case, and saves the verdict as `verdict.md` in the report folder.
+In Claude Code, `/run-and-verify-test-case AL-30` runs the case and saves a `verdict.md` in the report
+folder. The `playwright-verifier` agent reviews the test against the test case when the test failed,
+or when its test or its row in `docs/tests/` changed since `main`. Otherwise the agent is skipped,
+because Playwright's assertions have already checked the result. The check is
+`node scripts/changed-cases.mjs AL-30`. Run it on a branch: on `main` itself nothing differs from
+`main`, so every case is skipped.
 
 Git ignores `e2e-reports/`. Traces can hold the throwaway account's sign-in data, so check a report
 before sharing it.
