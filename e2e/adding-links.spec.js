@@ -13,7 +13,9 @@ test.describe('Adding links: field validations', () => {
 
     await addButton.click();
 
-    await expect(page.locator('#add-url-error')).toHaveText('Enter a full address starting with https://.');
+    const error = page.locator('#add-url-error');
+    await expect(error).toBeVisible();
+    await expect(error).toHaveText('Enter a full address starting with https://.');
     await expect(page.getByLabel('URL', { exact: true })).toBeFocused();
   });
 });
