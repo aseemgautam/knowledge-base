@@ -270,6 +270,14 @@
                             <p class="summary" x-text="$store.app.selected.summary"></p>
                         </div>
                         <div>
+                            <label for="details-category" class="field-label">Category</label>
+                            <select id="details-category" class="field" x-model="category" @change="edited">
+                                <template x-for="option in $store.app.categories" :key="option.id">
+                                    <option :value="option.id" x-text="option.name"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <div>
                             <label for="details-description" class="field-label">Description</label>
                             <textarea id="details-description" class="field" rows="4" maxlength="5000"
                                       placeholder="No description yet" x-model="description" @input="edited"></textarea>

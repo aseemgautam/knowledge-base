@@ -16,7 +16,8 @@ Groups links so you can browse one subject at a time.
 | Best Practices | Orange |
 | Uncategorised | Grey |
 
-Each link has exactly one category.
+Each link has exactly one category. To move a link, pick another in its
+[panel](link-details.md).
 
 **Changing them**
 

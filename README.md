@@ -135,7 +135,7 @@ npm run e2e
 
 The tests start their own PocketBase on port 8191 with a temporary data folder and throwaway
 accounts, so your server and data are left alone. Playwright and the tests are not part of the
-page, which still loads no packages. The test cases are in [docs/tests](docs/tests/adding-links.tests.md).
+page, which still loads no packages. The test cases are in [docs/tests](docs/tests/).
 
 A passing run of `npm run e2e` keeps no evidence. To keep traces, screenshots and an HTML report:
 
