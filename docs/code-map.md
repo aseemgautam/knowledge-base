@@ -25,6 +25,7 @@ Update this file when you add, remove or rename a file, or change its job.
 | `js/api.js` | Talks to PocketBase |
 | `js/utils.js` | Functions that only turn input into a result: address checks, search, dates and messages |
 | `js/theme-init.js` | Applies light or dark mode before the page appears |
+| `js/version.js` | The app's version number, shown on the sign-in screen and in the menu |
 | `js/components/login.js` | The sign-in form |
 | `js/components/addForm.js` | The form for adding a link |
 | `js/components/details.js` | Editing and removing a link in its panel |

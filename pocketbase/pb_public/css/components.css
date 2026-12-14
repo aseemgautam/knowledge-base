@@ -135,6 +135,11 @@ textarea.field {
     color: var(--danger);
 }
 
+.version {
+    color: var(--muted);
+    font-size: var(--text-small);
+}
+
 /* Stays in the page so it is announced when filled, but cancels the form gap while empty. */
 .form > .status:empty {
     margin-top: calc(-1 * var(--space-4));
@@ -415,6 +420,10 @@ textarea.field {
     text-align: center;
 }
 
+.login__version {
+    text-align: center;
+}
+
 /* Cancels the form gap while there is nothing to say. */
 .login__message:empty {
     margin-top: calc(-1 * var(--space-4));
@@ -525,6 +534,10 @@ textarea.field {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
+}
+
+.actions__end {
+    margin-left: auto;
 }
 
 /* Spaced like the drawer around it. */
