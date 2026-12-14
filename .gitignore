@@ -7,3 +7,8 @@ pocketbase/.dev-credentials
 pocketbase/pocketbase
 
 .DS_Store
+node_modules/
+test-results/
+playwright-report/
+e2e/.auth/
+e2e-reports/
