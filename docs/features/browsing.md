@@ -31,6 +31,7 @@ Helps you find a saved link by its category, title or address.
 **Panels**
 
 - The menu and link details slide in from the right, one at a time.
+- The menu shows the app's version on the same line as **Sign out**.
 - To close a panel, use its close button, press Esc or click the dimmed page.
 - If your system asks for reduced motion, panels don't slide.
 
@@ -64,5 +65,6 @@ Tabs, search and cards appear only after loading succeeds.
 | `pb_public/js/utils.js` | The search rule |
 | `pb_public/js/components/drawer.js` | Opening and closing panels |
 | `pb_public/js/theme-init.js` | Applies the theme before the page appears |
+| `pb_public/js/version.js` | The version number |
 | `pb_public/css/` | Layout, the 1024px switch and light and dark colours |
 | `tests/utils.test.js` (project root) | Tests |

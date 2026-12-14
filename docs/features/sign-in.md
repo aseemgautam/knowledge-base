@@ -8,7 +8,8 @@ Keeps your links private: only signed-in users can see or change them.
 
 **Signing in and out**
 
-- A signed-out visitor sees only the sign-in screen, which asks for an email and password.
+- A signed-out visitor sees only the sign-in screen, which asks for an email and password and shows
+  the app's version, such as `v1.0.0`.
 - There is no public sign-up. A superuser creates the owner's account in the admin UI (see the
   [project README](../../README.md)).
 - A sign-in is kept in the browser, lasts 5 days and is renewed each time you open the app.
@@ -61,3 +62,4 @@ PocketBase's rate limiting is on. For example, it allows 2 sign-in attempts in 3
 | `pb_public/js/api.js` | Signing in and out, renewal and sign-in messages |
 | `pb_public/js/store.js` | Clears or loads data when the sign-in changes |
 | `pb_public/index.html` | The sign-in screen |
+| `pb_public/js/version.js` | The version number |

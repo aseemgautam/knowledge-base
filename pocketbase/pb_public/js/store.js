@@ -1,5 +1,6 @@
 import * as api from "./api.js"
 import { displayUrl, filterLinks, isWebUrl, repoStats } from "./utils.js"
+import { VERSION } from "./version.js"
 
 // Also read by theme-init.js.
 const THEME_KEY = "kb-theme"
@@ -21,6 +22,7 @@ function savedTheme() {
 }
 
 export const appStore = {
+    versionLabel: `v${VERSION}`,
     signedIn: api.isSignedIn(),
     status: "loading", // "loading", "error" or "ready"
     categories: [],

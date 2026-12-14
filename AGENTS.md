@@ -15,6 +15,13 @@ Update the feature file in the same change as any change in behaviour, and the
 code map when you add, remove or rename a file or change its job. If the code
 and the docs disagree, ask the owner which is right.
 
+## Version
+
+`pocketbase/pb_public/js/version.js` holds the app's version. Raise it in the same
+change as any change in behaviour: the last number for a fix, such as 1.0.0 to
+1.0.1, and the middle one for a feature, such as 1.0.1 to 1.1.0. Ask the owner
+before raising the first.
+
 ## Testing a change
 
 - Run `node --test`, and `npm run e2e` for the browser tests. The browser tests start their own

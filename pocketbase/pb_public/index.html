@@ -37,6 +37,7 @@
                 </div>
                 <button type="submit" class="btn btn--primary btn--block" :disabled="busy">Sign in</button>
                 <p class="login__message" role="status" x-text="message"></p>
+                <p class="version login__version" x-text="$store.app.versionLabel"></p>
             </form>
         </main>
     </template>
@@ -219,10 +220,13 @@
                 </div>
 
                 <div class="section">
-                    <button type="button" class="btn btn--start" @click="$store.app.signOut()">
-                        <svg class="icon" aria-hidden="true"><use href="icons.svg#log-out"></use></svg>
-                        <span>Sign out</span>
-                    </button>
+                    <div class="actions">
+                        <button type="button" class="btn" @click="$store.app.signOut()">
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#log-out"></use></svg>
+                            <span>Sign out</span>
+                        </button>
+                        <span class="version actions__end" x-text="$store.app.versionLabel"></span>
+                    </div>
                 </div>
             </div>
 
