@@ -10,8 +10,16 @@ const GONE = "This link no longer exists."
 
 const systemDark = matchMedia("(prefers-color-scheme: dark)")
 
-// Kept outside the store: it is never displayed, so it need not be reactive.
+// Kept outside the store: they are never displayed, so they need not be reactive.
 let opener = null
+// Where the opened card was, for when it has left the screen by the time its panel closes.
+let openerPosition = 0
+
+// A removed or moved card cannot take focus back, so it goes to the one now in its place.
+function focusAfterClosing() {
+    if (opener?.isConnected) return opener
+    return document.querySelectorAll(".card__open")[openerPosition] ?? document.getElementById("menu-button")
+}
 
 function savedTheme() {
     try {
@@ -173,15 +181,10 @@ export const appStore = {
     dropLink(id) {
         const link = this.links.find((candidate) => candidate.id === id)
         if (!link) return
-        const position = this.visibleLinks.indexOf(link)
         const panelOpen = this.drawer === "details" && this.selectedId === id
         if (panelOpen) this.removed = link
         this.links = this.links.filter((candidate) => candidate.id !== id)
-        // The card that opened the panel is gone, so focus moves to the one now in its place.
-        if (panelOpen) {
-            this.closeDrawer(() =>
-                document.querySelectorAll(".card__open")[position] ?? document.getElementById("menu-button"))
-        }
+        if (panelOpen) this.closeDrawer()
     },
 
     notify(message) {
@@ -240,6 +243,7 @@ export const appStore = {
 
     openDetails(id, event) {
         this.selectedId = id
+        openerPosition = this.visibleLinks.findIndex((link) => link.id === id)
         // Focus returns to the title button, whichever part of the card was clicked.
         this.openDrawer("details", event.currentTarget.querySelector(".card__open"))
     },
@@ -250,12 +254,12 @@ export const appStore = {
         this.drawer = name
     },
 
-    // focusTarget is looked up after the page has caught up with the change.
-    closeDrawer(focusTarget = () => opener) {
+    closeDrawer() {
         // Focus must leave the drawer before it is marked aria-hidden.
         document.activeElement?.blur()
         this.drawer = null
-        window.Alpine.nextTick(() => focusTarget()?.focus())
+        // Looked up after the page has caught up with the change.
+        window.Alpine.nextTick(() => focusAfterClosing()?.focus())
     },
 
     toggleTheme() {

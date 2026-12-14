@@ -7,7 +7,7 @@ What the app does now. For setup and running, see the [project README](../../REA
 | [Sign-in](sign-in.md) | Signing in and out, and who can read or change data |
 | [Browsing](browsing.md) | Categories, search, cards and dark mode |
 | [Adding links](adding-links.md) | The form, accepted addresses and duplicates |
-| [Link details](link-details.md) | Editing the description and notes, and removing a link |
+| [Link details](link-details.md) | Changing the category, description and notes, and removing a link |
 | [GitHub stats](github-stats.md) | Stars and latest release dates |
 | [Categories](categories.md) | The starting categories and how to change them |
 
@@ -21,7 +21,7 @@ Update the feature file in the same commit as any change in behaviour.
 - Import and export
 - A browser extension or bookmarklet
 - Reading a link's title and summary from its page
-- Changing a link's URL, title, summary or category inside the app
+- Changing a link's URL, title or summary inside the app
 - Undo for removed links
 - Offline use
 - Automatic stats updates

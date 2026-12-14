@@ -2,6 +2,7 @@ import { failureProblem } from "../utils.js"
 
 export function details() {
     return {
+        category: "",
         description: "",
         notes: "",
         busy: false,
@@ -16,16 +17,16 @@ export function details() {
                 this.visit++
                 // Every opening starts from the saved text, which discards anything left unsaved.
                 if (drawer !== "details") return
-                const { description, notes } = this.$store.app.selected
+                const { category, description, notes } = this.$store.app.selected
                 Object.assign(this, {
-                    description, notes, busy: false, saved: false, saveMessage: "", removeMessage: "",
+                    category, description, notes, busy: false, saved: false, saveMessage: "", removeMessage: "",
                 })
             })
         },
 
         get changed() {
             const link = this.$store.app.selected
-            return this.description !== link.description || this.notes !== link.notes
+            return this.category !== link.category || this.description !== link.description || this.notes !== link.notes
         },
 
         get cannotSave() {
@@ -45,11 +46,18 @@ export function details() {
 
         async save() {
             if (this.cannotSave) return
-            const { id, title } = this.$store.app.selected
+            const { id, title, category: before } = this.$store.app.selected
+            const fields = { description: this.description, notes: this.notes }
+            // Sent only when picked, so saving notes never undoes a move made elsewhere.
+            if (this.category !== before) fields.category = this.category
             const visit = this.start()
             try {
-                const link = await this.$store.app.saveLink(id, { description: this.description, notes: this.notes })
-                if (link && visit === this.visit) this.saved = true
+                const link = await this.$store.app.saveLink(id, fields)
+                if (link && visit === this.visit) {
+                    // Follows a move made elsewhere, unless a category has been picked here.
+                    if (this.category === before) this.category = link.category
+                    this.saved = true
+                }
             } catch (error) {
                 if (visit !== this.visit) this.$store.app.notify(`Couldn't save “${title}”. Try again.`)
                 else this.saveMessage = failureProblem(error, "Couldn't save. Try again.").message

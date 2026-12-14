@@ -9,6 +9,7 @@ Update this file when you add, remove or rename a file, or change its job.
 | File | Job |
 |---|---|
 | `pb_migrations/1795777137_init.js` | Creates the collections, access rules and starting categories, turns sign-up off and rate limiting on |
+| `pb_migrations/1797251132_allow_category_change.js` | Lets a saved link's category change |
 | `pb_hooks/link_rules.pb.js` | Applies the rules when a link is saved: trims text, tidies the address, refuses duplicate repos and sets defaults |
 | `pb_hooks/category_guard.pb.js` | Protects Uncategorised, and moves links there when their category is deleted |
 | `pb_hooks/github_sync.pb.js` | Runs a GitHub stats update when the app asks for one |
@@ -72,12 +73,14 @@ temporary data folder.
 | `global.setup.js` | Starts the throwaway PocketBase and creates its test accounts, and removes both afterwards |
 | `auth.setup.js` | Signs in once and saves the session for the other tests |
 | `adding-links.spec.js` | Tests for [adding links](tests/adding-links.tests.md), by test case number |
+| `link-details.spec.js` | Tests for [link details](tests/link-details.tests.md), by test case number |
 
 ## Test cases: `docs/tests/`
 
 | File | Job |
 |---|---|
 | `adding-links.tests.md` | Test cases for [adding links](features/adding-links.md), each with the level it is best tested at: Unit, API or Browser |
+| `link-details.tests.md` | Test cases for [link details](features/link-details.md) |
 
 ## Project root
 

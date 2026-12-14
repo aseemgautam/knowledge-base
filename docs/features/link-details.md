@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Shows everything saved about a link, and lets you keep notes on it or remove it.
+Shows everything saved about a link, and lets you move it, keep notes on it or remove it.
 
 ## How it behaves
 
@@ -14,8 +14,12 @@ Shows everything saved about a link, and lets you keep notes on it or remove it.
 
 **Editing**
 
-- Only the description and notes can be edited.
+- Only the category, description and notes can be edited.
 - **Save** works once something has changed. Beside it is "Unsaved changes" or "Saved."
+- The category label and the tab counts change once the server confirms.
+- Saving notes without picking a category keeps a move made on another device.
+- If the link is moved out of the tab you are on, its card goes. Closing the panel then puts focus
+  on the card now in its place, or on **Menu** if there is none.
 - Closing the panel discards unsaved changes without asking. A save already sent still goes through.
 
 **Removing**
@@ -23,8 +27,8 @@ Shows everything saved about a link, and lets you keep notes on it or remove it.
 - **Remove link** deletes the link at once. There is no confirmation and no undo.
 - The panel closes and the card goes once the server confirms.
 
-To change a URL, title, summary or category, remove the link and add it again, copying across any
-description and notes first. A superuser can change them in the admin UI instead.
+To change a URL, title or summary, remove the link and add it again, copying across any description
+and notes first. A superuser can change them in the admin UI instead.
 
 ## What happens when it fails
 
@@ -46,4 +50,5 @@ A message above the cards clears when you open a panel.
 | `pb_public/js/store.js` | Updates or drops the card |
 | `pb_public/js/api.js` | Calls to the server |
 | `pb_public/index.html` | The panel |
-| `pb_migrations/1795777137_init.js` | Which fields can change |
+| `pb_migrations/1795777137_init.js`, `pb_migrations/1797251132_allow_category_change.js` | Which fields can change |
+| `e2e/link-details.spec.js` (project root) | Browser tests, for the [test cases](../tests/link-details.tests.md) |

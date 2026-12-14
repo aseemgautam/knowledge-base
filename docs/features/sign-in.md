@@ -26,8 +26,8 @@ The app is meant for one owner. Every account under **users** sees and changes t
 |---|---|---|---|
 | Read links and categories | No | Yes | Yes |
 | Add and remove links | No | Yes | Yes |
-| Change a description or notes | No | Yes | Yes |
-| Change a URL, title, summary or category of a saved link | No | No | Yes |
+| Change a category, description or notes | No | Yes | Yes |
+| Change a URL, title or summary of a saved link | No | No | Yes |
 | Set stats by hand | No | No | Yes |
 | Start a stats update | No | Yes | Yes |
 | Add, change or delete categories | No | No | Yes |
