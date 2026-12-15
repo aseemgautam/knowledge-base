@@ -57,10 +57,3 @@ export function deleteLink(id) {
 export function refreshStats() {
     return pb.send("/api/kb/refresh", { method: "POST" })
 }
-
-export function signInMessage(error) {
-    if (error.status === 0) return "Can't reach the server."
-    if (error.status === 400) return "Email or password is incorrect."
-    if (error.status === 429) return "Too many attempts. Wait a few seconds."
-    return "Couldn't sign in. Try again."
-}

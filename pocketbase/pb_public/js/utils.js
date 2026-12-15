@@ -91,6 +91,14 @@ export function failureProblem(error, fallback) {
     return message ? { field: "url", message } : { field: "", message: fallback }
 }
 
+// What to say when the server did not sign the owner in.
+export function signInMessage(error) {
+    if (error.status === 0) return "Can't reach the server."
+    if (error.status === 400) return "Email or password is incorrect."
+    if (error.status === 429) return "Too many attempts. Wait a few seconds."
+    return "Couldn't sign in. Try again."
+}
+
 function counted(count, noun) {
     return `${count} ${noun}${count === 1 ? "" : "s"}`
 }

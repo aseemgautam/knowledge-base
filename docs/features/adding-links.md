@@ -78,7 +78,8 @@ What you typed stays in the form.
 | `pb_hooks/lib/link_url.js` | Reading and tidying addresses |
 | `pb_hooks/link_rules.pb.js` | Applies the rules, finds duplicate repos and sets defaults |
 | `pb_migrations/1795777137_init.js` | Fields, length limits and unique addresses |
-| `tests/link_url.test.js`, `tests/utils.test.js` (project root) | Tests |
+| `tests/link_url.test.js`, `tests/utils.test.js` (project root) | Unit tests |
+| `e2e/ui/adding-links.spec.js`, `e2e/api/adding-links.spec.js` (project root) | Browser and API tests, for the [test cases](../tests/adding-links.tests.md) |
 
 Some rules and messages are in both the browser and the server (`utils.js` and `link_url.js`).
 Length limits are in both `index.html` and the migration. Change each pair together.
