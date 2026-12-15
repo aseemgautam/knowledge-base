@@ -1,5 +1,5 @@
 ---
-description: Run one browser test case and verify the result
+description: Run one Playwright test case (UI or API) and verify the result
 argument-hint: AL-30
 ---
 
