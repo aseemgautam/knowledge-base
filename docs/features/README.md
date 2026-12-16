@@ -10,12 +10,13 @@ What the app does now. For setup and running, see the [project README](../../REA
 | [Link details](link-details.md) | Changing the category, description and notes, and removing a link |
 | [GitHub stats](github-stats.md) | Stars and latest release dates |
 | [Categories](categories.md) | The starting categories and how to change them |
+| [Tags](tags.md) | Grouping links and notes inside a category. Server only so far |
+| [Notes](notes.md) | Saving text under a title. Server only so far |
 
 Update the feature file in the same commit as any change in behaviour.
 
 ## Left out on purpose
 
-- Tags
 - Managing categories inside the app
 - Several users with their own links, and sharing
 - Import and export

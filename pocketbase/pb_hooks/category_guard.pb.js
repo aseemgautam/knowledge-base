@@ -30,17 +30,20 @@ onRecordDelete((e) => {
         throw new BadRequestError("Uncategorised cannot be deleted.")
     }
 
-    // One transaction, so links are not moved if the delete fails.
+    // One transaction, so nothing is moved if the delete fails.
     const originalApp = e.app
     try {
         originalApp.runInTransaction((txApp) => {
             e.app = txApp
 
             const fallback = txApp.findFirstRecordByData("categories", "is_system", true)
-            txApp.findAllRecords("links", $dbx.hashExp({ category: e.record.id })).forEach((link) => {
-                link.set("category", fallback.id)
-                txApp.save(link)
-            })
+            // Tags first: a link or note is refused while its tags are in another category.
+            for (const collection of ["tags", "links", "notes"]) {
+                txApp.findAllRecords(collection, $dbx.hashExp({ category: e.record.id })).forEach((record) => {
+                    record.set("category", fallback.id)
+                    txApp.save(record)
+                })
+            }
 
             e.next()
         })

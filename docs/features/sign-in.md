@@ -27,6 +27,8 @@ The app is meant for one owner. Every account under **users** sees and changes t
 | Read links and categories | No | Yes | Yes |
 | Add and remove links | No | Yes | Yes |
 | Change a category, description or notes | No | Yes | Yes |
+| Read, add, change and remove notes | No | Yes | Yes |
+| Read, add, rename and remove tags | No | Yes | Yes |
 | Change a URL, title or summary of a saved link | No | No | Yes |
 | Set stats by hand | No | No | Yes |
 | Start a stats update | No | Yes | Yes |
@@ -57,7 +59,7 @@ PocketBase's rate limiting is on. For example, it allows 2 sign-in attempts in 3
 
 | File (under `pocketbase/`) | What it does |
 |---|---|
-| `pb_migrations/1795777137_init.js` | Access rules, sign-up off and rate limiting on |
+| `pb_migrations/1795777137_init.js`, `pb_migrations/1797427371_add_tags_and_notes.js` | Access rules, sign-up off and rate limiting on |
 | `pb_public/js/components/login.js` | The sign-in form |
 | `pb_public/js/api.js` | Signing in and out, and renewal |
 | `pb_public/js/utils.js` | The sign-in messages |
