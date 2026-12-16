@@ -24,16 +24,20 @@ before raising the first.
 
 ## Testing a change
 
-- Run `node --test`, and `npm run e2e` for the browser tests. The browser tests start their own
-  server on port 8191 with a temporary data folder.
-- Name each browser test after its case in `docs/tests/`, such as `AL-30: ...`.
+- Run `node --test`, and `npm run e2e` for the Playwright tests (UI in `e2e/ui/`, API in
+  `e2e/api/`). They start their own server on port 8191 with a temporary data folder.
+- Name each Playwright test after its case in `docs/tests/`, with its ID and Title, such as
+  `AL-30: Empty form asks for an address`. Write the title out, not built from a variable.
+- Test from outside, not from the code. Anything a person sees or does (messages, focus, field
+  states) is a UI test. A rule a client can reach (tidying addresses, duplicates, limits, access)
+  is an API test. Unit tests in `tests/` are for the developer and aren't listed in `docs/tests/`.
 - To try the app, use another port and a temporary data folder (`--http`,
   `--dir`), leaving the owner's server and data alone.
 
 ## Code rules
 
 - No build step, npm packages or requests to outside sites from the page. The only npm package is
-  Playwright, for the browser tests.
+  Playwright, for the UI and API tests.
 - Ask before adding a library or changing a pinned version. Never run
   `./pocketbase update`.
 - Read the docs for the pinned PocketBase version before using its API.
@@ -68,7 +72,7 @@ before raising the first.
 
 ## Deployment
 
-Every push to `main` runs the unit and browser tests and then deploys over SSH
+Every push to `main` runs the unit and Playwright tests and then deploys over SSH
 (`.github/workflows/deploy.yml`). Never push unless the owner asks.
 
 ## Working with the owner

@@ -59,7 +59,9 @@ PocketBase's rate limiting is on. For example, it allows 2 sign-in attempts in 3
 |---|---|
 | `pb_migrations/1795777137_init.js` | Access rules, sign-up off and rate limiting on |
 | `pb_public/js/components/login.js` | The sign-in form |
-| `pb_public/js/api.js` | Signing in and out, renewal and sign-in messages |
+| `pb_public/js/api.js` | Signing in and out, and renewal |
+| `pb_public/js/utils.js` | The sign-in messages |
+| `e2e/ui/sign-in.spec.js`, `e2e/api/sign-in.spec.js` (project root) | Browser and API tests, for the [test cases](../tests/sign-in.tests.md) |
 | `pb_public/js/store.js` | Clears or loads data when the sign-in changes |
 | `pb_public/index.html` | The sign-in screen |
 | `pb_public/js/version.js` | The version number |

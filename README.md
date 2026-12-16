@@ -118,8 +118,8 @@ Sign in to the web app with the owner account, not the superuser.
 node --test
 ```
 
-**Browser tests.** These drive the page in Chromium with Playwright. They need the PocketBase
-program from [Setup](#setup). Install the packages and the browser once:
+**Playwright tests.** UI tests drive the page in Chromium, and API tests call PocketBase directly.
+They need the PocketBase program from [Setup](#setup). Install the packages and the browser once:
 
 ```bash
 npm ci
@@ -132,6 +132,8 @@ npx playwright install chromium
 ```bash
 npm run e2e
 ```
+
+To run only one kind, use `npm run e2e:ui` or `npm run e2e:api`.
 
 The tests start their own PocketBase on port 8191 with a temporary data folder and throwaway
 accounts, so your server and data are left alone. Playwright and the tests are not part of the
@@ -166,8 +168,8 @@ because Playwright's assertions have already checked the result. The check is
 Git ignores `e2e-reports/`. Traces can hold the throwaway account's sign-in data, so check a report
 before sharing it.
 
-On GitHub, a push to `main` runs both kinds before deploying, and a failed browser run uploads its
-report as a workflow artifact.
+On GitHub, a push to `main` runs the unit tests and the Playwright tests before deploying, and a
+failed Playwright run uploads its report as a workflow artifact.
 
 ## Data
 

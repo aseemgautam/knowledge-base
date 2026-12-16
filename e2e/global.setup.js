@@ -9,8 +9,9 @@ const PB_DIR = join(__dirname, '..', 'pocketbase');
 
 module.exports = async function globalSetup() {
   const dir = mkdtempSync(join(tmpdir(), 'kb-e2e-'));
-  const admin = { email: 'e2e-admin@localhost.test', password: randomBytes(18).toString('base64url') };
-  const owner = { email: 'dev@localhost.test', password: randomBytes(18).toString('base64url') };
+  // Hex, because a password that starts with "-" would be read as an option by the command below.
+  const admin = { email: 'e2e-admin@localhost.test', password: randomBytes(18).toString('hex') };
+  const owner = { email: 'dev@localhost.test', password: randomBytes(18).toString('hex') };
 
   const bin = join(PB_DIR, 'pocketbase');
   // Without these, PocketBase looks for the folders next to the temp data folder and finds none.
@@ -21,7 +22,9 @@ module.exports = async function globalSetup() {
   ];
   execFileSync(bin, ['superuser', 'create', admin.email, admin.password, ...common], { cwd: PB_DIR, stdio: 'ignore' });
 
-  const server = spawn(bin, ['serve', '--http', '127.0.0.1:8191', ...common, '--publicDir', join(PB_DIR, 'pb_public')], { cwd: PB_DIR, stdio: 'ignore' });
+  // The shell may hold the owner's GitHub token, and the tests must never send it to GitHub.
+  const env = { ...process.env, GITHUB_TOKEN: '' };
+  const server = spawn(bin, ['serve', '--http', '127.0.0.1:8191', ...common, '--publicDir', join(PB_DIR, 'pb_public')], { cwd: PB_DIR, env, stdio: 'ignore' });
 
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(`${BASE}/api/health`)).ok) break; } catch {}
@@ -41,6 +44,8 @@ module.exports = async function globalSetup() {
   });
   if (!res.ok) throw new Error(`Could not create the test owner: ${res.status}`);
 
+  // The API tests use this to do what only a superuser may, and to clean up.
+  process.env.E2E_ADMIN_TOKEN = auth.token;
   process.env.E2E_EMAIL = owner.email;
   process.env.E2E_PASSWORD = owner.password;
 

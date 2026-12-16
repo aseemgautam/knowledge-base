@@ -14,9 +14,12 @@ module.exports = defineConfig({
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.js/ },
     {
-      name: 'chromium',
+      name: 'ui',
+      testDir: 'e2e/ui',
       use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/owner.json' },
       dependencies: ['setup'],
     },
+    // No browser: these tests send requests straight to PocketBase.
+    { name: 'api', testDir: 'e2e/api', dependencies: ['setup'] },
   ],
 });

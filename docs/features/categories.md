@@ -59,3 +59,4 @@ If a category's links can't be moved, the category is not deleted.
 | `pb_hooks/category_guard.pb.js` | Protects Uncategorised and moves links |
 | `pb_public/js/store.js` | Tabs, counts and each card's category |
 | `pb_public/css/` | Category colours |
+| `e2e/ui/categories.spec.js`, `e2e/api/categories.spec.js` (project root) | Browser and API tests, for the [test cases](../tests/categories.tests.md) |

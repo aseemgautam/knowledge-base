@@ -1,4 +1,4 @@
-import { signInMessage } from "../api.js"
+import { signInMessage } from "../utils.js"
 
 export function loginForm() {
     return {

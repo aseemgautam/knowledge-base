@@ -51,4 +51,4 @@ A message above the cards clears when you open a panel.
 | `pb_public/js/api.js` | Calls to the server |
 | `pb_public/index.html` | The panel |
 | `pb_migrations/1795777137_init.js`, `pb_migrations/1797251132_allow_category_change.js` | Which fields can change |
-| `e2e/link-details.spec.js` (project root) | Browser tests, for the [test cases](../tests/link-details.tests.md) |
+| `e2e/ui/link-details.spec.js`, `e2e/api/link-details.spec.js` (project root) | Browser and API tests, for the [test cases](../tests/link-details.tests.md) |

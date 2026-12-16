@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
+import github from "../pocketbase/pb_hooks/lib/github.js"
 import {
     displayUrl, failureProblem, filterLinks, formatDate, isWebUrl, newLinkProblem, refreshFailure, refreshReport,
-    repoStats, statsSummary, timeAgo,
+    repoStats, signInMessage, statsSummary, timeAgo,
 } from "../pocketbase/pb_public/js/utils.js"
 
 test("isWebUrl accepts only http and https", () => {
@@ -167,4 +168,24 @@ test("refreshFailure passes on why the server refused", () => {
     assert.equal(refreshFailure(refused(409, "A refresh is already running.")), "A refresh is already running.")
     assert.equal(refreshFailure({ status: 0 }), "Can't reach the server.")
     assert.equal(refreshFailure(refused(500, "Something internal.")), "Couldn't update the stats. Try again.")
+})
+
+test("signInMessage explains why the server did not sign in", () => {
+    assert.equal(signInMessage({ status: 0 }), "Can't reach the server.")
+    assert.equal(signInMessage({ status: 400 }), "Email or password is incorrect.")
+    assert.equal(signInMessage({ status: 429 }), "Too many attempts. Wait a few seconds.")
+    assert.equal(signInMessage({ status: 500 }), "Couldn't sign in. Try again.")
+})
+
+// The page counts the repos due for the button, and the server picks them for the run: one rule.
+test("statsSummary and the server agree on which repos are due", () => {
+    const now = Date.parse("2026-11-28T12:00:00Z")
+    const hour = 60 * 60 * 1000
+    const stamp = (age) => new Date(now - age).toISOString().replace("T", " ")
+    for (const age of [47 * hour, 48 * hour, 48 * hour + 1, 100 * hour]) {
+        const updated = stamp(age)
+        const pageSaysDue = statsSummary([{ kind: "github", stats_updated_at: updated }], now).includes("due")
+        assert.equal(pageSaysDue, github.isDue(updated, now), `${age / hour} hours`)
+    }
+    assert.equal(statsSummary([{ kind: "github", stats_updated_at: "" }], now).includes("1 repo due"), github.isDue("", now))
 })
