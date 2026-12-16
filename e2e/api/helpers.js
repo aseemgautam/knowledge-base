@@ -31,13 +31,14 @@ function caller(request, token) {
 }
 
 const test = base.test.extend({
-  // Everything made through `addLink` and `addCategory` is removed after the test, even if it fails,
+  // Everything made through the `add` helpers is removed after the test, even if it fails,
   // because the browser tests count links and categories.
   kb: async ({ request }, use) => {
     const owner = caller(request, ownerToken());
     const admin = caller(request, process.env.E2E_ADMIN_TOKEN);
     const anonymous = caller(request);
-    const made = { links: [], categories: [] };
+    // In the order they are removed: tags after what uses them, and categories last.
+    const made = { links: [], notes: [], tags: [], categories: [] };
 
     const remember = async (response, list) => {
       if (response.ok()) list.push((await response.json()).id);
@@ -51,6 +52,9 @@ const test = base.test.extend({
       // Returns the response, so a test can look at a refusal too.
       addLink: async (fields, who = owner) =>
         remember(await who.post(records('links'), { title: 'A test link', summary: 'Made by a test', ...fields }), made.links),
+      addNote: async (fields, who = owner) =>
+        remember(await who.post(records('notes'), { title: 'A test note', text: 'Made by a test', ...fields }), made.notes),
+      addTag: async (fields, who = owner) => remember(await who.post(records('tags'), fields), made.tags),
       addCategory: async (fields) => remember(await admin.post(records('categories'), fields), made.categories),
       category: async (name) => {
         const { items } = await (await owner.get(`${records('categories')}?filter=${encodeURIComponent(`name="${name}"`)}`)).json();
@@ -58,12 +62,15 @@ const test = base.test.extend({
       },
       // What the server holds now, rather than what the create call answered.
       link: async (id) => (await owner.get(`${records('links')}/${id}`)).json(),
+      note: async (id) => (await owner.get(`${records('notes')}/${id}`)).json(),
+      tag: async (id) => (await owner.get(`${records('tags')}/${id}`)).json(),
     };
 
     await use(kb);
 
-    for (const id of made.links) await admin.delete(`${records('links')}/${id}`);
-    for (const id of made.categories) await admin.delete(`${records('categories')}/${id}`);
+    for (const [collection, ids] of Object.entries(made)) {
+      for (const id of ids) await admin.delete(`${records(collection)}/${id}`);
+    }
   },
 });
 
