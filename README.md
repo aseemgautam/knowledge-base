@@ -15,7 +15,7 @@ PocketBase is the only backend. What the app does is described in
 | PocketBase JavaScript SDK (`pocketbase`) | 0.29.0 | `vendor/pocketbase.umd.js` |
 | Lucide icons (`lucide-static`) | 1.72.0 | `icons.svg` |
 | Node.js, for the tests only | 26.13.1 | |
-| Playwright (`@playwright/test`), for the browser tests only | 1.65.2 | |
+| Playwright (`@playwright/test`), for the UI and API tests only | 1.65.2 | |
 
 The vendored files are unchanged copies from the npm packages, so the page loads nothing from other
 sites. `icons.svg` holds only the icons in use, drawn with a 1.8 line width.
@@ -85,7 +85,7 @@ deleting `pocketbase/pb_data` and `pocketbase/.dev-credentials`. This erases all
    ```
 
 2. Start PocketBase, as described under [Run locally](#run-locally). The first run creates the
-   database, both collections and the five starting categories.
+   database, its collections and the five starting categories.
 3. Open <http://127.0.0.1:8090/_/> and sign in as the superuser.
 4. Choose **users**, then **New record**. Enter the owner's email and password, then **Create**.
 
