@@ -53,6 +53,22 @@ export function deleteLink(id) {
     return pb.collection("links").delete(id)
 }
 
+export function listTags() {
+    return pb.collection("tags").getFullList()
+}
+
+export function createTag(fields) {
+    return pb.collection("tags").create(fields)
+}
+
+export function renameTag(id, name) {
+    return pb.collection("tags").update(id, { name })
+}
+
+export function deleteTag(id) {
+    return pb.collection("tags").delete(id)
+}
+
 // Fetches GitHub stats for the repos that are due. Resolves to counts of what happened.
 export function refreshStats() {
     return pb.send("/api/kb/refresh", { method: "POST" })

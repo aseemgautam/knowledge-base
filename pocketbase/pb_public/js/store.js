@@ -4,11 +4,12 @@ import { VERSION } from "./version.js"
 
 // Also read by theme-init.js.
 const THEME_KEY = "kb-theme"
-const NO_LINK = { url: "", title: "", summary: "", description: "", notes: "", category: "", kind: "" }
+const NO_LINK = { url: "", title: "", summary: "", description: "", notes: "", category: "", tags: [], kind: "" }
 const NO_CATEGORY = { name: "", color: "grey" }
 const GONE = "This link no longer exists."
 
 const systemDark = matchMedia("(prefers-color-scheme: dark)")
+const tagStore = () => window.Alpine.store("tags")
 
 // Kept outside the store: they are never displayed, so they need not be reactive.
 let opener = null
@@ -75,15 +76,17 @@ export const appStore = {
             status: "loading", categories: [], links: [], filter: "all", search: "", drawer: null, selectedId: null,
             notice: "", removed: null,
         })
+        tagStore().reset()
     },
 
     async load() {
         if (!this.signedIn) return
         this.status = "loading"
         try {
-            const [categories, links] = await Promise.all([api.listCategories(), api.listLinks()])
+            const [categories, links, tags] = await Promise.all([api.listCategories(), api.listLinks(), api.listTags()])
             // The owner may have signed out while waiting.
             if (!this.signedIn) return
+            tagStore().set(tags)
             Object.assign(this, { categories, links, status: "ready" })
         } catch {
             this.status = "error"
@@ -99,7 +102,7 @@ export const appStore = {
     },
 
     get visibleLinks() {
-        return filterLinks(this.links, this.filter, this.search)
+        return filterLinks(this.links, this.filter, this.search, tagStore().selected)
     },
 
     get searchHint() {
@@ -112,13 +115,13 @@ export const appStore = {
         if (this.status === "loading") return "Loading links…"
         if (this.status === "error") return "Couldn't load your links."
         if (this.visibleLinks.length > 0) return ""
-        return filterLinks(this.links, this.filter, "").length > 0
-            ? "No links match your search."
-            : "Nothing here yet. Open the menu to add a link."
+        if (filterLinks(this.links, this.filter, "", tagStore().selected).length > 0) return "No links match your search."
+        return tagStore().selected ? "No links have this tag yet." : "Nothing here yet. Open the menu to add a link."
     },
 
     selectFilter(id) {
         this.filter = id
+        tagStore().clearFilter()
     },
 
     get selected() {
@@ -132,7 +135,8 @@ export const appStore = {
         const link = await api.createLink(fields)
         if (this.signedIn) {
             this.links.unshift(link)
-            Object.assign(this, { filter: "all", search: "" })
+            this.search = ""
+            this.selectFilter("all")
         }
         return link
     },
@@ -239,6 +243,10 @@ export const appStore = {
 
     openMenu(event) {
         this.openDrawer("menu", event.currentTarget)
+    },
+
+    openTags(event) {
+        this.openDrawer("tags", event.currentTarget)
     },
 
     openDetails(id, event) {

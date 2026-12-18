@@ -87,8 +87,26 @@ export function newLinkProblem({ url, title, summary }) {
 // What to say when the server did not save or remove a link, and which field is at fault, if any.
 export function failureProblem(error, fallback) {
     if (error.status === 0) return { field: "", message: "Can't reach the server." }
-    const message = URL_MESSAGES[error.response?.data?.url?.code]
+    const data = error.response?.data
+    if (data?.tags?.code === "validation_tag_category") {
+        return { field: "", message: "This link is in another category now. Reload the page to choose its tags." }
+    }
+    const message = URL_MESSAGES[data?.url?.code]
     return message ? { field: "url", message } : { field: "", message: fallback }
+}
+
+// What to say when the server did not add, rename or delete a tag.
+export function tagProblem(error, fallback) {
+    if (error.status === 0) return "Can't reach the server."
+    if (error.response?.data?.name?.code === "validation_not_unique") {
+        return "There is already a tag with that name. Names are shared by all categories."
+    }
+    return fallback
+}
+
+// Whether two lists hold the same ids, in any order.
+export function sameIds(a, b) {
+    return a.length === b.length && a.every((id) => b.includes(id))
 }
 
 // What to say when the server did not sign the owner in.
@@ -142,10 +160,11 @@ export function refreshFailure(error) {
     return "Couldn't update the stats. Try again."
 }
 
-// An empty search matches everything. "all" is every category.
-export function filterLinks(links, categoryId, search) {
+// An empty search or tag matches everything. "all" is every category.
+export function filterLinks(links, categoryId, search, tagId = "") {
     const query = search.trim().toLowerCase()
     return links.filter((link) =>
         (categoryId === "all" || link.category === categoryId) &&
+        (!tagId || link.tags?.includes(tagId)) &&
         (link.title.toLowerCase().includes(query) || displayUrl(link.url).toLowerCase().includes(query)))
 }

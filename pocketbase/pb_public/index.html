@@ -70,7 +70,8 @@
                 <div x-show="$store.app.status === 'ready'">
                     <div class="category-select">
                         <label for="category-filter" class="field-label">Category</label>
-                        <select id="category-filter" class="field" x-model="$store.app.filter">
+                        <select id="category-filter" class="field" x-model="$store.app.filter"
+                                @change="$store.tags.clearFilter()">
                             <template x-for="tab in $store.app.tabs" :key="tab.id">
                                 <option :value="tab.id" x-text="tab.label"></option>
                             </template>
@@ -84,8 +85,23 @@
                         </template>
                     </div>
 
-                    <input type="search" class="field search" x-model.debounce.200ms="$store.app.search"
-                           :placeholder="$store.app.searchHint" :aria-label="$store.app.searchHint">
+                    <div class="tag-row" role="group" aria-label="Filter by tag"
+                         x-show="$store.tags.inCategory($store.app.filter).length">
+                        <template x-for="tag in $store.tags.inCategory($store.app.filter)" :key="tag.id">
+                            <button type="button" class="chip" :aria-pressed="$store.tags.selected === tag.id"
+                                    @click="$store.tags.toggle(tag.id)" x-text="$store.tags.chipLabel(tag)"></button>
+                        </template>
+                    </div>
+
+                    <div class="search-row">
+                        <input type="search" class="field search" x-model.debounce.200ms="$store.app.search"
+                               :placeholder="$store.app.searchHint" :aria-label="$store.app.searchHint">
+                        <button type="button" class="btn btn--icon" aria-label="Manage tags" title="Manage tags"
+                                aria-controls="tags-drawer" x-show="$store.app.filter !== 'all'"
+                                :aria-expanded="$store.app.drawer === 'tags'" @click="$store.app.openTags($event)">
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#tag"></use></svg>
+                        </button>
+                    </div>
 
                     <p class="notice" role="status" x-text="$store.app.notice"></p>
 
@@ -120,9 +136,12 @@
                                     <span x-text="$store.app.warning(link)"></span>
                                 </div>
                                 <p class="card__summary" x-text="link.summary"></p>
-                                <div>
+                                <div class="card__labels">
                                     <span class="label" :data-color="$store.app.categoryOf(link).color"
                                           x-text="$store.app.categoryOf(link).name"></span>
+                                    <template x-for="tag in $store.tags.of(link)" :key="tag.id">
+                                        <span class="tag" x-text="tag.name"></span>
+                                    </template>
                                 </div>
                             </article>
                         </template>
@@ -193,12 +212,23 @@
                     </div>
                     <div>
                         <label for="add-category" class="field-label">Category</label>
-                        <select id="add-category" class="field" x-model="category">
+                        <select id="add-category" class="field" x-model="category" @change="categoryChanged">
                             <template x-for="option in $store.app.categories" :key="option.id">
                                 <option :value="option.id" x-text="option.name"></option>
                             </template>
                         </select>
                     </div>
+                    <fieldset class="choices" x-show="$store.tags.inCategory(category).length" :disabled="busy">
+                        <legend class="field-label">Tags (optional)</legend>
+                        <div class="choices__list">
+                            <template x-for="tag in $store.tags.inCategory(category)" :key="tag.id">
+                                <label class="choice">
+                                    <input type="checkbox" :value="tag.id" x-model="tags">
+                                    <span x-text="tag.name"></span>
+                                </label>
+                            </template>
+                        </div>
+                    </fieldset>
                     <!-- aria-disabled, not disabled: a disabled button would drop keyboard focus. -->
                     <button type="submit" class="btn btn--primary btn--block" :aria-disabled="unavailable">
                         <svg class="icon" aria-hidden="true"><use href="icons.svg#plus"></use></svg>
@@ -271,12 +301,23 @@
                         </div>
                         <div>
                             <label for="details-category" class="field-label">Category</label>
-                            <select id="details-category" class="field" x-model="category" @change="edited">
+                            <select id="details-category" class="field" x-model="category" @change="categoryChanged">
                                 <template x-for="option in $store.app.categories" :key="option.id">
                                     <option :value="option.id" x-text="option.name"></option>
                                 </template>
                             </select>
                         </div>
+                        <fieldset class="choices" x-show="$store.tags.inCategory(category).length">
+                            <legend class="field-label">Tags</legend>
+                            <div class="choices__list">
+                                <template x-for="tag in $store.tags.inCategory(category)" :key="tag.id">
+                                    <label class="choice">
+                                        <input type="checkbox" :value="tag.id" x-model="tags" @change="edited">
+                                        <span x-text="tag.name"></span>
+                                    </label>
+                                </template>
+                            </div>
+                        </fieldset>
                         <div>
                             <label for="details-description" class="field-label">Description</label>
                             <textarea id="details-description" class="field" rows="4" maxlength="5000"
@@ -300,6 +341,75 @@
                                 @click="remove">Remove link</button>
                         <p class="status status--error" role="status" x-text="removeMessage"></p>
                     </div>
+                </div>
+            </div>
+
+            <div id="tags-drawer" class="drawer" role="dialog" aria-label="Manage tags" x-cloak
+                 x-data="drawer('tags')" x-show="isOpen" x-trap.noreturn="isOpen" :aria-hidden="ariaHidden"
+                 @keydown.escape.window="close()" @click.outside="closeOnBackdrop($event)"
+                 x-transition:enter="slide" x-transition:enter-start="slide-out" x-transition:enter-end="slide-in"
+                 x-transition:leave="slide" x-transition:leave-start="slide-in" x-transition:leave-end="slide-out">
+                <!-- Outside the manager, so the drawer can find its close button. -->
+                <div class="drawer__header">
+                    <h2 class="drawer__title" x-text="$store.tags.heading"></h2>
+                    <button type="button" class="btn btn--ghost" aria-label="Close tags" x-ref="close" @click="close()">
+                        <svg class="icon" aria-hidden="true"><use href="icons.svg#x"></use></svg>
+                    </button>
+                </div>
+
+                <div x-data="tagManager" class="manager">
+                    <form novalidate @submit.prevent="add">
+                        <label for="tag-name" class="field-label">New tag</label>
+                        <div class="manager__add">
+                            <input id="tag-name" class="field" type="text" maxlength="80" placeholder="For example, evals"
+                                   autocapitalize="none" x-ref="name" x-model="name" :readonly="busy">
+                            <button type="submit" class="btn btn--primary" :aria-disabled="busy">
+                                <svg class="icon" aria-hidden="true"><use href="icons.svg#plus"></use></svg>
+                                <span>Add</span>
+                            </button>
+                        </div>
+                        <p class="field-error" role="status" x-text="addMessage"></p>
+                    </form>
+
+                    <p class="status" x-show="!tags.length">No tags in this category yet.</p>
+                    <ul class="manager__list" x-show="tags.length">
+                        <template x-for="tag in tags" :key="tag.id">
+                            <li class="manager__row" :data-tag="tag.id">
+                                <!-- x-if, not x-show: x-show displays too late for the buttons to take focus back. -->
+                                <template x-if="isIdle(tag)">
+                                    <div class="manager__tag">
+                                        <span class="manager__name" x-text="tag.name"></span>
+                                        <span class="status" x-text="countLabel(tag)"></span>
+                                        <button type="button" class="btn" data-rename @click="startRename(tag)">Rename</button>
+                                        <button type="button" class="btn btn--danger" @click="askToDelete(tag)">Delete</button>
+                                    </div>
+                                </template>
+                                <template x-if="isEditing(tag)">
+                                    <form class="manager__panel" novalidate @submit.prevent="rename(tag)">
+                                        <input class="field" type="text" maxlength="80" aria-label="Tag name"
+                                               autocapitalize="none" x-model="editName" :readonly="busy">
+                                        <div class="actions">
+                                            <button type="submit" class="btn btn--primary" :aria-disabled="busy">Save</button>
+                                            <button type="button" class="btn" @click="cancel(tag, '[data-rename]')">Cancel</button>
+                                        </div>
+                                        <p class="status status--error" role="status" x-text="rowMessage"></p>
+                                    </form>
+                                </template>
+                                <template x-if="isDeleting(tag)">
+                                    <div class="manager__panel">
+                                        <p x-text="question(tag)"></p>
+                                        <div class="actions">
+                                            <button type="button" class="btn btn--danger" :aria-disabled="busy"
+                                                    @click="remove(tag)">Delete tag</button>
+                                            <button type="button" class="btn" data-cancel
+                                                    @click="cancel(tag, '[data-rename]')">Cancel</button>
+                                        </div>
+                                        <p class="status status--error" role="status" x-text="rowMessage"></p>
+                                    </div>
+                                </template>
+                            </li>
+                        </template>
+                    </ul>
                 </div>
             </div>
         </div>

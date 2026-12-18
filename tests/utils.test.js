@@ -3,7 +3,7 @@ import test from "node:test"
 
 import github from "../pocketbase/pb_hooks/lib/github.js"
 import {
-    displayUrl, failureProblem, filterLinks, formatDate, isWebUrl, newLinkProblem, refreshFailure, refreshReport,
+    displayUrl, failureProblem, filterLinks, formatDate, isWebUrl, newLinkProblem, refreshFailure, refreshReport, sameIds, tagProblem,
     repoStats, signInMessage, statsSummary, timeAgo,
 } from "../pocketbase/pb_public/js/utils.js"
 
@@ -188,4 +188,36 @@ test("statsSummary and the server agree on which repos are due", () => {
         assert.equal(pageSaysDue, github.isDue(updated, now), `${age / hour} hours`)
     }
     assert.equal(statsSummary([{ kind: "github", stats_updated_at: "" }], now).includes("1 repo due"), github.isDue("", now))
+})
+
+test("filterLinks filters by tag within the category", () => {
+    const tagged = [
+        { title: "Both", url: "https://a.test", category: "skills", tags: ["evals", "memory"] },
+        { title: "One", url: "https://b.test", category: "skills", tags: ["evals"] },
+        { title: "None", url: "https://c.test", category: "skills", tags: [] },
+    ]
+    const found = (tag) => filterLinks(tagged, "skills", "", tag).map((link) => link.title)
+    assert.deepEqual(found("evals"), ["Both", "One"])
+    assert.deepEqual(found("memory"), ["Both"])
+    assert.deepEqual(found(""), ["Both", "One", "None"])
+})
+
+test("sameIds ignores the order", () => {
+    assert.ok(sameIds(["a", "b"], ["b", "a"]))
+    assert.ok(sameIds([], []))
+    assert.ok(!sameIds(["a"], ["a", "b"]))
+    assert.ok(!sameIds(["a", "b"], ["a", "c"]))
+})
+
+test("tagProblem explains why the server refused", () => {
+    const taken = { status: 400, response: { data: { name: { code: "validation_not_unique" } } } }
+    assert.equal(tagProblem(taken, "Failed."), "There is already a tag with that name. Names are shared by all categories.")
+    assert.equal(tagProblem({ status: 0 }, "Failed."), "Can't reach the server.")
+    assert.equal(tagProblem({ status: 500, response: {} }, "Failed."), "Failed.")
+})
+
+test("failureProblem says when a link's tags are from another category", () => {
+    const refused = { status: 400, response: { data: { tags: { code: "validation_tag_category" } } } }
+    assert.deepEqual(failureProblem(refused, "Failed."),
+        { field: "", message: "This link is in another category now. Reload the page to choose its tags." })
 })

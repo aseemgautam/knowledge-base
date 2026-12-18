@@ -6,6 +6,7 @@ export function addForm() {
     return {
         ...BLANK,
         category: "",
+        tags: [],
         busy: false,
         message: "",
         failed: false,
@@ -25,6 +26,12 @@ export function addForm() {
 
         chooseDefaultCategory() {
             this.category = this.$store.app.categories.find((category) => category.is_system)?.id ?? ""
+            this.tags = []
+        },
+
+        // Tags belong to a category, so the ones ticked no longer apply.
+        categoryChanged() {
+            this.tags = []
         },
 
         isInvalid(field) {
@@ -54,6 +61,7 @@ export function addForm() {
                 description: this.description,
                 notes: this.notes,
                 category: this.category,
+                tags: this.$store.tags.existing(this.tags),
             }
             this.message = ""
             this.failed = false
