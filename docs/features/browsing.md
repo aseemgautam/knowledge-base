@@ -2,9 +2,15 @@
 
 ## Purpose
 
-Helps you find a saved link by its category, tag, title or address.
+Helps you find a saved link by its category, tag, title or address. The same page shows
+[notes](notes.md) when you switch the view.
 
 ## How it behaves
+
+**Links and notes**
+
+- **Links | Notes**, at the top right, switches the page's heading, cards, tabs, tags and search to
+  [notes](notes.md). It starts on Links after every reload.
 
 **Categories**
 
@@ -34,7 +40,7 @@ Helps you find a saved link by its category, tag, title or address.
 
 **Panels**
 
-- The menu, link details and **Manage tags** slide in from the right, one at a time.
+- The menu, link details, a note and **Manage tags** slide in from the right, one at a time.
 - The menu shows the app's version on the same line as **Sign out**.
 - To close a panel, use its close button, press Esc or click the dimmed page.
 - If your system asks for reduced motion, panels don't slide.

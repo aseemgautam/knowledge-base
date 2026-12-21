@@ -53,6 +53,23 @@ export function deleteLink(id) {
     return pb.collection("links").delete(id)
 }
 
+export function listNotes() {
+    return pb.collection("notes").getFullList({ sort: "-created" })
+}
+
+// Resolves to the note as the server saved it: trimmed, with its source tidied and category filled in.
+export function createNote(fields) {
+    return pb.collection("notes").create(fields)
+}
+
+export function updateNote(id, fields) {
+    return pb.collection("notes").update(id, fields)
+}
+
+export function deleteNote(id) {
+    return pb.collection("notes").delete(id)
+}
+
 export function listTags() {
     return pb.collection("tags").getFullList()
 }

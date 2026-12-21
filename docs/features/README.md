@@ -11,7 +11,7 @@ What the app does now. For setup and running, see the [project README](../../REA
 | [GitHub stats](github-stats.md) | Stars and latest release dates |
 | [Categories](categories.md) | The starting categories and how to change them |
 | [Tags](tags.md) | Grouping and filtering links inside a category, and managing its tags |
-| [Notes](notes.md) | Saving text under a title. Server only so far |
+| [Notes](notes.md) | Saving text under a title, with category and tags |
 
 Update the feature file in the same commit as any change in behaviour.
 

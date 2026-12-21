@@ -195,8 +195,44 @@ textarea.field {
     padding: var(--space-6) var(--space-5) var(--space-64px);
 }
 
-.page__title {
+.page__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
     margin-bottom: var(--space-20px);
+}
+
+/* Switches between links and notes. */
+.segmented {
+    display: flex;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+}
+
+.segmented__option {
+    min-height: var(--tap-target);
+    padding: 0 var(--space-4);
+    border: 0;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.segmented__option + .segmented__option {
+    border-left: 1px solid var(--border-input);
+}
+
+.segmented__option:hover {
+    background: var(--sunken);
+}
+
+.segmented__option[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 /* Category filter: tabs on wide screens, dropdown below 1024px */
@@ -238,6 +274,11 @@ textarea.field {
 
 .search-row .btn {
     flex: none;
+}
+
+/* New note, at the far end of the row. */
+.search-row .btn--primary {
+    margin-left: auto;
 }
 
 .search {
@@ -345,6 +386,16 @@ textarea.field {
 .card__summary {
     flex: 1;
     overflow-wrap: anywhere;
+}
+
+/* The first lines of a note. */
+.card__excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+    white-space: pre-line;
 }
 
 .notice {
@@ -597,6 +648,10 @@ textarea.field {
     overflow-y: auto;
     background: var(--surface);
     box-shadow: var(--shadow-drawer);
+}
+
+.drawer--wide {
+    width: var(--drawer-wide);
 }
 
 .drawer__header {

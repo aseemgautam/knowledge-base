@@ -1,7 +1,8 @@
 import * as api from "./api.js"
-import { filterLinks } from "./utils.js"
+import { filterLinks, filterNotes } from "./utils.js"
 
 const app = () => window.Alpine.store("app")
+const notes = () => window.Alpine.store("notes")
 const byName = (a, b) => a.name.localeCompare(b.name)
 
 export const tagStore = {
@@ -42,8 +43,17 @@ export const tagStore = {
         return ids.filter((id) => this.list.some((tag) => tag.id === id))
     },
 
-    count(tag) {
+    linkCount(tag) {
         return filterLinks(app().links, tag.category, "", tag.id).length
+    },
+
+    noteCount(tag) {
+        return filterNotes(notes().list, tag.category, "", tag.id).length
+    },
+
+    // The pills count what the page is showing.
+    count(tag) {
+        return app().view === "notes" ? this.noteCount(tag) : this.linkCount(tag)
     },
 
     chipLabel(tag) {
@@ -82,8 +92,8 @@ export const tagStore = {
     drop(id) {
         this.list = this.list.filter((tag) => tag.id !== id)
         if (this.selected === id) this.clearFilter()
-        for (const link of app().links) {
-            if (link.tags?.includes(id)) link.tags = link.tags.filter((other) => other !== id)
+        for (const item of [...app().links, ...notes().list]) {
+            if (item.tags?.includes(id)) item.tags = item.tags.filter((other) => other !== id)
         }
     },
 }

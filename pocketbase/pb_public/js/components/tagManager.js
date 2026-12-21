@@ -1,4 +1,4 @@
-import { tagProblem } from "../utils.js"
+import { tagCounts, tagProblem, tagUsedBy } from "../utils.js"
 
 export function tagManager() {
     return {
@@ -36,15 +36,12 @@ export function tagManager() {
         },
 
         countLabel(tag) {
-            const count = this.$store.tags.count(tag)
-            return `${count} ${count === 1 ? "link" : "links"}`
+            return tagCounts(this.$store.tags.linkCount(tag), this.$store.tags.noteCount(tag))
         },
 
         question(tag) {
-            const count = this.$store.tags.count(tag)
-            if (count === 0) return `Delete “${tag.name}”?`
-            if (count === 1) return `Delete “${tag.name}”? It comes off 1 link. The link stays.`
-            return `Delete “${tag.name}”? It comes off ${count} links. The links stay.`
+            const usedBy = tagUsedBy(this.$store.tags.linkCount(tag), this.$store.tags.noteCount(tag))
+            return usedBy ? `Delete “${tag.name}”? It comes off ${usedBy}. Nothing else is deleted.` : `Delete “${tag.name}”?`
         },
 
         closeRow() {

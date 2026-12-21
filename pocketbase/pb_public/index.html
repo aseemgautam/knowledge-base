@@ -65,7 +65,15 @@
             </header>
 
             <main class="page">
-                <h1 class="page__title">Links</h1>
+                <div class="page__head">
+                    <h1 x-text="$store.app.viewTitle"></h1>
+                    <div class="segmented" role="group" aria-label="Show">
+                        <button type="button" class="segmented__option" :aria-pressed="$store.app.view === 'links'"
+                                @click="$store.app.setView('links')">Links</button>
+                        <button type="button" class="segmented__option" :aria-pressed="$store.app.view === 'notes'"
+                                @click="$store.app.setView('notes')">Notes</button>
+                    </div>
+                </div>
 
                 <div x-show="$store.app.status === 'ready'">
                     <div class="category-select">
@@ -101,51 +109,84 @@
                                 :aria-expanded="$store.app.drawer === 'tags'" @click="$store.app.openTags($event)">
                             <svg class="icon" aria-hidden="true"><use href="icons.svg#tag"></use></svg>
                         </button>
+                        <button type="button" class="btn btn--primary" aria-controls="note-drawer"
+                                x-show="$store.app.isNotes" @click="$store.app.newNote($event)">
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#plus"></use></svg>
+                            <span>New note</span>
+                        </button>
                     </div>
 
                     <p class="notice" role="status" x-text="$store.app.notice"></p>
 
-                    <div class="grid">
-                        <template x-for="link in $store.app.visibleLinks" :key="link.id">
-                            <article class="card" @click="$store.app.openDetails(link.id, $event)">
-                                <div class="card__header">
-                                    <div class="card__heading">
-                                        <span class="card__kind">
-                                            <svg class="icon" role="img" :aria-label="$store.app.kindName(link)">
-                                                <use :href="$store.app.kindIcon(link)"></use>
-                                            </svg>
-                                        </span>
-                                        <h2 class="card__title">
-                                            <button type="button" class="card__open" x-text="link.title"></button>
-                                            <span class="card__stars" x-show="$store.app.isRepo(link)"
-                                                  x-text="$store.app.starsLabel(link)"></span>
-                                        </h2>
+                    <template x-if="!$store.app.isNotes">
+                        <div class="grid">
+                            <template x-for="link in $store.app.visibleLinks" :key="link.id">
+                                <article class="card" @click="$store.app.openDetails(link.id, $event)">
+                                    <div class="card__header">
+                                        <div class="card__heading">
+                                            <span class="card__kind">
+                                                <svg class="icon" role="img" :aria-label="$store.app.kindName(link)">
+                                                    <use :href="$store.app.kindIcon(link)"></use>
+                                                </svg>
+                                            </span>
+                                            <h2 class="card__title">
+                                                <button type="button" class="card__open" x-text="link.title"></button>
+                                                <span class="card__stars" x-show="$store.app.isRepo(link)"
+                                                      x-text="$store.app.starsLabel(link)"></span>
+                                            </h2>
+                                        </div>
+                                        <a class="btn btn--ghost card__external" target="_blank" rel="noopener noreferrer"
+                                           aria-label="Open link in new tab" x-show="$store.app.canOpen(link)"
+                                           :href="$store.app.href(link)" @click.stop>
+                                            <svg class="icon" aria-hidden="true"><use href="icons.svg#external-link"></use></svg>
+                                        </a>
                                     </div>
-                                    <a class="btn btn--ghost card__external" target="_blank" rel="noopener noreferrer"
-                                       aria-label="Open link in new tab" x-show="$store.app.canOpen(link)"
-                                       :href="$store.app.href(link)" @click.stop>
-                                        <svg class="icon" aria-hidden="true"><use href="icons.svg#external-link"></use></svg>
-                                    </a>
-                                </div>
-                                <div class="card__release" x-show="$store.app.isRepo(link)">
-                                    <svg class="icon icon--small" aria-hidden="true"><use href="icons.svg#tag"></use></svg>
-                                    <span x-text="$store.app.releaseLabel(link)"></span>
-                                </div>
-                                <div class="warning" x-show="$store.app.warning(link)">
-                                    <svg class="icon icon--small" aria-hidden="true"><use href="icons.svg#triangle-alert"></use></svg>
-                                    <span x-text="$store.app.warning(link)"></span>
-                                </div>
-                                <p class="card__summary" x-text="link.summary"></p>
-                                <div class="card__labels">
-                                    <span class="label" :data-color="$store.app.categoryOf(link).color"
-                                          x-text="$store.app.categoryOf(link).name"></span>
-                                    <template x-for="tag in $store.tags.of(link)" :key="tag.id">
-                                        <span class="tag" x-text="tag.name"></span>
-                                    </template>
-                                </div>
-                            </article>
-                        </template>
-                    </div>
+                                    <div class="card__release" x-show="$store.app.isRepo(link)">
+                                        <svg class="icon icon--small" aria-hidden="true"><use href="icons.svg#tag"></use></svg>
+                                        <span x-text="$store.app.releaseLabel(link)"></span>
+                                    </div>
+                                    <div class="warning" x-show="$store.app.warning(link)">
+                                        <svg class="icon icon--small" aria-hidden="true"><use href="icons.svg#triangle-alert"></use></svg>
+                                        <span x-text="$store.app.warning(link)"></span>
+                                    </div>
+                                    <p class="card__summary" x-text="link.summary"></p>
+                                    <div class="card__labels">
+                                        <span class="label" :data-color="$store.app.categoryOf(link).color"
+                                              x-text="$store.app.categoryOf(link).name"></span>
+                                        <template x-for="tag in $store.tags.of(link)" :key="tag.id">
+                                            <span class="tag" x-text="tag.name"></span>
+                                        </template>
+                                    </div>
+                                </article>
+                            </template>
+                        </div>
+                    </template>
+                    <template x-if="$store.app.isNotes">
+                        <div class="grid">
+                            <template x-for="note in $store.app.visibleNotes" :key="note.id">
+                                <article class="card" @click="$store.app.openNote(note.id, $event)">
+                                    <div class="card__header">
+                                        <h2 class="card__title">
+                                            <button type="button" class="card__open" x-text="note.title"></button>
+                                        </h2>
+                                        <a class="btn btn--ghost card__external" target="_blank" rel="noopener noreferrer"
+                                           aria-label="Open source in new tab" x-show="$store.notes.canOpen(note)"
+                                           :href="note.source" @click.stop>
+                                            <svg class="icon" aria-hidden="true"><use href="icons.svg#external-link"></use></svg>
+                                        </a>
+                                    </div>
+                                    <p class="card__summary card__excerpt" x-text="note.text"></p>
+                                    <div class="card__labels">
+                                        <span class="label" :data-color="$store.app.categoryOf(note).color"
+                                              x-text="$store.app.categoryOf(note).name"></span>
+                                        <template x-for="tag in $store.tags.of(note)" :key="tag.id">
+                                            <span class="tag" x-text="tag.name"></span>
+                                        </template>
+                                    </div>
+                                </article>
+                            </template>
+                        </div>
+                    </template>
                 </div>
 
                 <div :class="$store.app.listMessage ? 'empty' : ''">
@@ -339,6 +380,79 @@
                     <div class="removal">
                         <button type="button" class="btn btn--danger" :aria-disabled="busy"
                                 @click="remove">Remove link</button>
+                        <p class="status status--error" role="status" x-text="removeMessage"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="note-drawer" class="drawer drawer--wide" role="dialog" aria-label="Note" x-cloak
+                 x-data="drawer('note')" x-show="isOpen" x-trap.noreturn="isOpen" :aria-hidden="ariaHidden"
+                 @keydown.escape.window="close()" @click.outside="closeOnBackdrop($event)"
+                 x-transition:enter="slide" x-transition:enter-start="slide-out" x-transition:enter-end="slide-in"
+                 x-transition:leave="slide" x-transition:leave-start="slide-in" x-transition:leave-end="slide-out">
+                <div class="drawer__header drawer__header--details">
+                    <h2 class="drawer__title" x-text="$store.notes.heading"></h2>
+                    <button type="button" class="btn btn--ghost" aria-label="Close note" x-ref="close" @click="close()">
+                        <svg class="icon" aria-hidden="true"><use href="icons.svg#x"></use></svg>
+                    </button>
+                </div>
+
+                <!-- novalidate: the panel shows its own messages instead of the browser's pop-ups. -->
+                <div class="details" x-data="noteDetails">
+                    <form class="form" novalidate @submit.prevent="save">
+                        <div>
+                            <label for="note-title" class="field-label">Title</label>
+                            <input id="note-title" class="field" type="text" required maxlength="120"
+                                   x-ref="title" x-model="title" :readonly="busy" @input="edited"
+                                   :aria-invalid="isInvalid('title')" :aria-describedby="describedBy('title')">
+                            <p class="field-error" id="note-title-error" role="status" x-text="errorFor('title')"></p>
+                        </div>
+                        <div>
+                            <label for="note-category" class="field-label">Category</label>
+                            <select id="note-category" class="field" x-model="category" :disabled="busy"
+                                    @change="categoryChanged">
+                                <template x-for="option in $store.app.categories" :key="option.id">
+                                    <option :value="option.id" x-text="option.name"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <fieldset class="choices" x-show="$store.tags.inCategory(category).length" :disabled="busy">
+                            <legend class="field-label">Tags</legend>
+                            <div class="choices__list">
+                                <template x-for="tag in $store.tags.inCategory(category)" :key="tag.id">
+                                    <label class="choice">
+                                        <input type="checkbox" :value="tag.id" x-model="tags" @change="edited">
+                                        <span x-text="tag.name"></span>
+                                    </label>
+                                </template>
+                            </div>
+                        </fieldset>
+                        <div>
+                            <label for="note-text" class="field-label">Text</label>
+                            <textarea id="note-text" class="field" rows="10" maxlength="10000"
+                                      placeholder="Paste or write what is worth keeping"
+                                      x-ref="text" x-model="text" :readonly="busy" @input="edited"
+                                      :aria-invalid="isInvalid('text')" :aria-describedby="describedBy('text')"></textarea>
+                            <p class="field-error" id="note-text-error" role="status" x-text="errorFor('text')"></p>
+                        </div>
+                        <div>
+                            <label for="note-source" class="field-label">Source address (optional)</label>
+                            <input id="note-source" class="field" type="text" placeholder="Where the text came from"
+                                   inputmode="url" autocapitalize="none" spellcheck="false"
+                                   x-ref="source" x-model="source" :readonly="busy" @input="edited"
+                                   :aria-invalid="isInvalid('source')" :aria-describedby="describedBy('source')">
+                            <p class="field-error" id="note-source-error" role="status" x-text="errorFor('source')"></p>
+                        </div>
+                        <!-- aria-disabled, not disabled: a disabled button would drop keyboard focus. -->
+                        <div class="actions">
+                            <button type="submit" class="btn btn--primary" :aria-disabled="cannotSave">Save</button>
+                            <span class="status" :class="failed ? 'status--error' : ''" role="status"
+                                  x-text="saveStatus"></span>
+                        </div>
+                    </form>
+
+                    <div class="removal" x-show="!isNew">
+                        <button type="button" class="btn btn--danger" :aria-disabled="busy" @click="remove">Remove note</button>
                         <p class="status status--error" role="status" x-text="removeMessage"></p>
                     </div>
                 </div>
