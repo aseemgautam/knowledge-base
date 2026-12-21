@@ -24,7 +24,10 @@ module.exports = async function globalSetup() {
 
   // The shell may hold the owner's GitHub token, and the tests must never send it to GitHub.
   const env = { ...process.env, GITHUB_TOKEN: '' };
-  const server = spawn(bin, ['serve', '--http', '127.0.0.1:8191', ...common, '--publicDir', join(PB_DIR, 'pb_public')], { cwd: PB_DIR, env, stdio: 'ignore' });
+  // --hooksWatch=false: PocketBase restarts when it sees a hook file change, and some machines report
+  // a change every 30 seconds with no edit. A restart in the middle of a test fails it.
+  const server = spawn(bin, ['serve', '--http', '127.0.0.1:8191', '--hooksWatch=false', ...common,
+    '--publicDir', join(PB_DIR, 'pb_public')], { cwd: PB_DIR, env, stdio: 'ignore' });
 
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(`${BASE}/api/health`)).ok) break; } catch {}

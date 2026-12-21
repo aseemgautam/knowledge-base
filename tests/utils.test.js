@@ -3,8 +3,9 @@ import test from "node:test"
 
 import github from "../pocketbase/pb_hooks/lib/github.js"
 import {
-    displayUrl, failureProblem, filterLinks, formatDate, isWebUrl, newLinkProblem, refreshFailure, refreshReport,
-    repoStats, signInMessage, statsSummary, timeAgo,
+    displayUrl, failureProblem, filterLinks, filterNotes, formatDate, isWebUrl, newLinkProblem, noteFailure, noteProblem,
+    refreshFailure, refreshReport, repoStats, sameIds, signInMessage, statsSummary, tagCounts, tagProblem, tagUsedBy,
+    timeAgo,
 } from "../pocketbase/pb_public/js/utils.js"
 
 test("isWebUrl accepts only http and https", () => {
@@ -188,4 +189,83 @@ test("statsSummary and the server agree on which repos are due", () => {
         assert.equal(pageSaysDue, github.isDue(updated, now), `${age / hour} hours`)
     }
     assert.equal(statsSummary([{ kind: "github", stats_updated_at: "" }], now).includes("1 repo due"), github.isDue("", now))
+})
+
+test("filterLinks filters by tag within the category", () => {
+    const tagged = [
+        { title: "Both", url: "https://a.test", category: "skills", tags: ["evals", "memory"] },
+        { title: "One", url: "https://b.test", category: "skills", tags: ["evals"] },
+        { title: "None", url: "https://c.test", category: "skills", tags: [] },
+    ]
+    const found = (tag) => filterLinks(tagged, "skills", "", tag).map((link) => link.title)
+    assert.deepEqual(found("evals"), ["Both", "One"])
+    assert.deepEqual(found("memory"), ["Both"])
+    assert.deepEqual(found(""), ["Both", "One", "None"])
+})
+
+test("sameIds ignores the order", () => {
+    assert.ok(sameIds(["a", "b"], ["b", "a"]))
+    assert.ok(sameIds([], []))
+    assert.ok(!sameIds(["a"], ["a", "b"]))
+    assert.ok(!sameIds(["a", "b"], ["a", "c"]))
+})
+
+test("tagProblem explains why the server refused", () => {
+    const taken = { status: 400, response: { data: { name: { code: "validation_not_unique" } } } }
+    assert.equal(tagProblem(taken, "Failed."), "There is already a tag with that name. Names are shared by all categories.")
+    assert.equal(tagProblem({ status: 0 }, "Failed."), "Can't reach the server.")
+    assert.equal(tagProblem({ status: 500, response: {} }, "Failed."), "Failed.")
+})
+
+test("failureProblem says when a link's tags are from another category", () => {
+    const refused = { status: 400, response: { data: { tags: { code: "validation_tag_category" } } } }
+    assert.deepEqual(failureProblem(refused, "Failed."),
+        { field: "", message: "This link is in another category now. Reload the page to choose its tags." })
+})
+
+const notes = [
+    { title: "Compacting early", text: "Do it before the limit.", category: "skills", tags: ["evals"] },
+    { title: "Other", text: "About Memory files", category: "skills", tags: [] },
+    { title: "Elsewhere", text: "Compacting too", category: "orchestration", tags: ["evals"] },
+]
+const noteTitles = (...args) => filterNotes(notes, ...args).map((note) => note.title)
+
+test("filterNotes searches the title and the text, ignoring case", () => {
+    assert.deepEqual(noteTitles("all", "COMPACTING"), ["Compacting early", "Elsewhere"])
+    assert.deepEqual(noteTitles("all", "memory"), ["Other"])
+    assert.deepEqual(noteTitles("all", "   "), ["Compacting early", "Other", "Elsewhere"])
+})
+
+test("filterNotes filters by category and tag", () => {
+    assert.deepEqual(noteTitles("skills", ""), ["Compacting early", "Other"])
+    assert.deepEqual(noteTitles("skills", "", "evals"), ["Compacting early"])
+    assert.deepEqual(noteTitles("all", "", "evals"), ["Compacting early", "Elsewhere"])
+})
+
+test("noteProblem reports the first thing wrong, in the order of the fields", () => {
+    assert.deepEqual(noteProblem({ title: "", text: "", source: "" }), { field: "title", message: "Enter a title." })
+    assert.deepEqual(noteProblem({ title: "T", text: "", source: "http://x" }), { field: "text", message: "Enter some text." })
+    assert.deepEqual(noteProblem({ title: "T", text: "X", source: "http://example.com" }),
+        { field: "source", message: "Enter a full address starting with https://." })
+    assert.equal(noteProblem({ title: "T", text: "X", source: "" }), null)
+    assert.equal(noteProblem({ title: "T", text: "X", source: "https://example.com/thread" }), null)
+})
+
+test("noteFailure explains why the server refused", () => {
+    const refused = (data) => ({ status: 400, response: { data } })
+    assert.deepEqual(noteFailure(refused({ source: { code: "validation_url_has_password" } }), "Failed."),
+        { field: "source", message: "Remove the user name and password from the address." })
+    assert.deepEqual(noteFailure(refused({ tags: { code: "validation_tag_category" } }), "Failed."),
+        { field: "", message: "This note is in another category now. Reload the page to choose its tags." })
+    assert.deepEqual(noteFailure({ status: 0 }, "Failed."), { field: "", message: "Can't reach the server." })
+    assert.deepEqual(noteFailure(refused({}), "Failed."), { field: "", message: "Failed." })
+})
+
+test("tagCounts and tagUsedBy say how a tag is used", () => {
+    assert.equal(tagCounts(0, 0), "0 links · 0 notes")
+    assert.equal(tagCounts(1, 2), "1 link · 2 notes")
+    assert.equal(tagUsedBy(0, 0), "")
+    assert.equal(tagUsedBy(1, 0), "1 link")
+    assert.equal(tagUsedBy(0, 2), "2 notes")
+    assert.equal(tagUsedBy(3, 1), "3 links and 1 note")
 })

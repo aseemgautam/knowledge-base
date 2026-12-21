@@ -87,8 +87,46 @@ export function newLinkProblem({ url, title, summary }) {
 // What to say when the server did not save or remove a link, and which field is at fault, if any.
 export function failureProblem(error, fallback) {
     if (error.status === 0) return { field: "", message: "Can't reach the server." }
-    const message = URL_MESSAGES[error.response?.data?.url?.code]
+    const data = error.response?.data
+    if (data?.tags?.code === "validation_tag_category") {
+        return { field: "", message: "This link is in another category now. Reload the page to choose its tags." }
+    }
+    const message = URL_MESSAGES[data?.url?.code]
     return message ? { field: "url", message } : { field: "", message: fallback }
+}
+
+// The first thing wrong with a note, as { field, message }, or null. Values arrive trimmed. The
+// source is optional, but if there is one it follows the rules for a link's address.
+export function noteProblem({ title, text, source }) {
+    if (!title) return { field: "title", message: "Enter a title." }
+    if (!text) return { field: "text", message: "Enter some text." }
+    const code = source ? urlProblemCode(source) : ""
+    return code ? { field: "source", message: URL_MESSAGES[code] } : null
+}
+
+// What to say when the server did not save or remove a note, and which field is at fault, if any.
+export function noteFailure(error, fallback) {
+    if (error.status === 0) return { field: "", message: "Can't reach the server." }
+    const data = error.response?.data
+    if (data?.tags?.code === "validation_tag_category") {
+        return { field: "", message: "This note is in another category now. Reload the page to choose its tags." }
+    }
+    const message = URL_MESSAGES[data?.source?.code]
+    return message ? { field: "source", message } : { field: "", message: fallback }
+}
+
+// What to say when the server did not add, rename or delete a tag.
+export function tagProblem(error, fallback) {
+    if (error.status === 0) return "Can't reach the server."
+    if (error.response?.data?.name?.code === "validation_not_unique") {
+        return "There is already a tag with that name. Names are shared by all categories."
+    }
+    return fallback
+}
+
+// Whether two lists hold the same ids, in any order.
+export function sameIds(a, b) {
+    return a.length === b.length && a.every((id) => b.includes(id))
 }
 
 // What to say when the server did not sign the owner in.
@@ -142,10 +180,33 @@ export function refreshFailure(error) {
     return "Couldn't update the stats. Try again."
 }
 
-// An empty search matches everything. "all" is every category.
-export function filterLinks(links, categoryId, search) {
+// "all" is every category, and an empty tag is any tag.
+function inCategoryWithTag(item, categoryId, tagId) {
+    return (categoryId === "all" || item.category === categoryId) && (!tagId || item.tags?.includes(tagId))
+}
+
+// An empty search matches everything.
+export function filterLinks(links, categoryId, search, tagId = "") {
     const query = search.trim().toLowerCase()
     return links.filter((link) =>
-        (categoryId === "all" || link.category === categoryId) &&
+        inCategoryWithTag(link, categoryId, tagId) &&
         (link.title.toLowerCase().includes(query) || displayUrl(link.url).toLowerCase().includes(query)))
+}
+
+// Notes are searched by title and text.
+export function filterNotes(notes, categoryId, search, tagId = "") {
+    const query = search.trim().toLowerCase()
+    return notes.filter((note) =>
+        inCategoryWithTag(note, categoryId, tagId) &&
+        (note.title.toLowerCase().includes(query) || note.text.toLowerCase().includes(query)))
+}
+
+// How many links and notes have a tag, as listed in the tag panel.
+export function tagCounts(links, notes) {
+    return `${counted(links, "link")} · ${counted(notes, "note")}`
+}
+
+// The same, for a sentence. Leaves out what the tag is not on, and is empty if it is on nothing.
+export function tagUsedBy(links, notes) {
+    return [links && counted(links, "link"), notes && counted(notes, "note")].filter(Boolean).join(" and ")
 }

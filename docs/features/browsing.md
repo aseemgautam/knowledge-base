@@ -2,9 +2,15 @@
 
 ## Purpose
 
-Helps you find a saved link by its category, title or address.
+Helps you find a saved link by its category, tag, title or address. The same page shows
+[notes](notes.md) when you switch the view.
 
 ## How it behaves
+
+**Links and notes**
+
+- **Links | Notes**, at the top right, switches the page's heading, cards, tabs, tags and search to
+  [notes](notes.md). It starts on Links after every reload.
 
 **Categories**
 
@@ -12,6 +18,10 @@ Helps you find a saved link by its category, title or address.
   the numbers.
 - On screens narrower than 1024px, a **Category** dropdown replaces the tabs.
 - Their order is set in [Categories](categories.md).
+
+**Tags**
+
+- A chosen category shows its [tags](tags.md) above the search box, to filter by.
 
 **Search**
 
@@ -24,13 +34,13 @@ Helps you find a saved link by its category, title or address.
 
 - The newest link comes first.
 - A card shows an icon (a branch for a GitHub repo, a globe for a web page), the title, the summary
-  and the category in its colour. Repos also show [GitHub stats](github-stats.md).
+  and the category in its colour, followed by the link's tags. Repos also show [GitHub stats](github-stats.md).
 - The arrow icon opens the link in a new tab. Clicking elsewhere on the card opens
   [Link details](link-details.md).
 
 **Panels**
 
-- The menu and link details slide in from the right, one at a time.
+- The menu, link details, a note and **Manage tags** slide in from the right, one at a time.
 - The menu shows the app's version on the same line as **Sign out**.
 - To close a panel, use its close button, press Esc or click the dimmed page.
 - If your system asks for reduced motion, panels don't slide.
@@ -42,7 +52,7 @@ Helps you find a saved link by its category, title or address.
 
 **Reloading**
 
-The chosen category and the search start afresh when you reload. Changes made elsewhere, such as in
+The chosen category, tag and search start afresh when you reload. Changes made elsewhere, such as in
 the admin UI or on another device, appear after a reload.
 
 ## What happens when it fails
@@ -51,7 +61,8 @@ the admin UI or on another device, appear after a reload.
 |---|---|
 | "Loading links…" | The links are on their way |
 | "Couldn't load your links." with **Try again** | Loading failed |
-| "No links match your search." | The category has links, but none match |
+| "No links match your search." | The category or tag has links, but none match |
+| "No links have this tag yet." | The chosen tag is on no links |
 | "Nothing here yet. Open the menu to add a link." | The category is empty |
 
 Tabs, search and cards appear only after loading succeeds.

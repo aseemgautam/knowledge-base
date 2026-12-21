@@ -18,6 +18,7 @@ Saves a GitHub repo or web page with enough detail to recognise it later.
 | Description | No | 5,000 characters |
 | Notes | No | 10,000 characters |
 | Category | Starts at Uncategorised | |
+| Tags | No. Shown if the category has [tags](tags.md) | 20 tags |
 
 - You type the title and summary. Nothing is read from the page.
 - Spaces around the URL, title and summary are removed.

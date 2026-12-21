@@ -34,7 +34,7 @@ changes.
 **Uncategorised**
 
 - A new link goes here unless you choose another category.
-- Deleting another category moves its links here.
+- Deleting another category moves its links, [notes](notes.md) and [tags](tags.md) here.
 - It can't be renamed or deleted. Its colour and order can change.
 - It is the only category with `is_system` set.
 
@@ -49,14 +49,14 @@ The server refuses these changes, even from a superuser.
 | Switching `is_system` on or off | "The is_system setting of a category cannot be changed." |
 | Creating a second category with `is_system` | "Only Uncategorised can have is_system set." |
 
-If a category's links can't be moved, the category is not deleted.
+If a category's links, notes or tags can't be moved, the category is not deleted.
 
 ## Where the code is
 
 | File (under `pocketbase/`) | What it does |
 |---|---|
 | `pb_migrations/1795777137_init.js` | Fields, access rules and starting categories |
-| `pb_hooks/category_guard.pb.js` | Protects Uncategorised and moves links |
+| `pb_hooks/category_guard.pb.js` | Protects Uncategorised, and moves links, notes and tags |
 | `pb_public/js/store.js` | Tabs, counts and each card's category |
 | `pb_public/css/` | Category colours |
 | `e2e/ui/categories.spec.js`, `e2e/api/categories.spec.js` (project root) | Browser and API tests, for the [test cases](../tests/categories.tests.md) |

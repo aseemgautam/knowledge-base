@@ -1,8 +1,9 @@
-import { failureProblem } from "../utils.js"
+import { failureProblem, sameIds } from "../utils.js"
 
 export function details() {
     return {
         category: "",
+        tags: [],
         description: "",
         notes: "",
         busy: false,
@@ -17,16 +18,17 @@ export function details() {
                 this.visit++
                 // Every opening starts from the saved text, which discards anything left unsaved.
                 if (drawer !== "details") return
-                const { category, description, notes } = this.$store.app.selected
+                const { category, tags, description, notes } = this.$store.app.selected
                 Object.assign(this, {
-                    category, description, notes, busy: false, saved: false, saveMessage: "", removeMessage: "",
+                    category, tags: [...tags], description, notes, busy: false, saved: false, saveMessage: "", removeMessage: "",
                 })
             })
         },
 
         get changed() {
             const link = this.$store.app.selected
-            return this.category !== link.category || this.description !== link.description || this.notes !== link.notes
+            return this.category !== link.category || !sameIds(this.tags, link.tags) ||
+                this.description !== link.description || this.notes !== link.notes
         },
 
         get cannotSave() {
@@ -39,6 +41,13 @@ export function details() {
             return this.saved ? "Saved." : ""
         },
 
+        // Tags belong to a category. Going back to the link's own category brings its tags back.
+        categoryChanged() {
+            const link = this.$store.app.selected
+            this.tags = this.category === link.category ? [...link.tags] : []
+            this.edited()
+        },
+
         edited() {
             this.saved = false
             this.saveMessage = ""
@@ -46,16 +55,19 @@ export function details() {
 
         async save() {
             if (this.cannotSave) return
-            const { id, title, category: before } = this.$store.app.selected
+            const { id, title, category: before, tags: tagsBefore } = this.$store.app.selected
             const fields = { description: this.description, notes: this.notes }
-            // Sent only when picked, so saving notes never undoes a move made elsewhere.
-            if (this.category !== before) fields.category = this.category
+            // Sent only when picked, so saving notes never undoes a move or a retag made elsewhere.
+            const moved = this.category !== before
+            if (moved) fields.category = this.category
+            if (moved || !sameIds(this.tags, tagsBefore)) fields.tags = [...this.tags]
             const visit = this.start()
             try {
                 const link = await this.$store.app.saveLink(id, fields)
                 if (link && visit === this.visit) {
                     // Follows a move made elsewhere, unless a category has been picked here.
                     if (this.category === before) this.category = link.category
+                    if (!fields.tags && sameIds(this.tags, tagsBefore)) this.tags = [...link.tags]
                     this.saved = true
                 }
             } catch (error) {

@@ -5,6 +5,7 @@
 onRecordValidate((e) => {
     // Each hook runs in its own scope, so helpers are loaded inside it.
     const { readLinkUrl } = require(`${__hooks}/lib/link_url.js`)
+    const { refuseTagsFromAnotherCategory } = require(`${__hooks}/lib/tag_match.js`)
     const record = e.record
 
     const refuse = ({ code, message }) => {
@@ -36,6 +37,7 @@ onRecordValidate((e) => {
     if (!record.getString("category")) {
         record.set("category", e.app.findFirstRecordByData("categories", "is_system", true).id)
     }
+    refuseTagsFromAnotherCategory(e.app, record)
 
     e.next()
 }, "links")

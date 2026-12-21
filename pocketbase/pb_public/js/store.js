@@ -1,14 +1,16 @@
 import * as api from "./api.js"
-import { displayUrl, filterLinks, isWebUrl, repoStats } from "./utils.js"
+import { displayUrl, filterLinks, filterNotes, isWebUrl, repoStats } from "./utils.js"
 import { VERSION } from "./version.js"
 
 // Also read by theme-init.js.
 const THEME_KEY = "kb-theme"
-const NO_LINK = { url: "", title: "", summary: "", description: "", notes: "", category: "", kind: "" }
+const NO_LINK = { url: "", title: "", summary: "", description: "", notes: "", category: "", tags: [], kind: "" }
 const NO_CATEGORY = { name: "", color: "grey" }
 const GONE = "This link no longer exists."
 
 const systemDark = matchMedia("(prefers-color-scheme: dark)")
+const tagStore = () => window.Alpine.store("tags")
+const noteStore = () => window.Alpine.store("notes")
 
 // Kept outside the store: they are never displayed, so they need not be reactive.
 let opener = null
@@ -35,6 +37,7 @@ export const appStore = {
     status: "loading", // "loading", "error" or "ready"
     categories: [],
     links: [],
+    view: "links", // "links" or "notes"
     filter: "all",
     search: "",
     drawer: null,
@@ -72,26 +75,57 @@ export const appStore = {
         }
         // Nothing of the owner's stays in memory after signing out.
         Object.assign(this, {
-            status: "loading", categories: [], links: [], filter: "all", search: "", drawer: null, selectedId: null,
-            notice: "", removed: null,
+            status: "loading", categories: [], links: [], view: "links", filter: "all", search: "", drawer: null,
+            selectedId: null, notice: "", removed: null,
         })
+        tagStore().reset()
+        noteStore().reset()
     },
 
     async load() {
         if (!this.signedIn) return
         this.status = "loading"
         try {
-            const [categories, links] = await Promise.all([api.listCategories(), api.listLinks()])
+            const [categories, links, notes, tags] = await Promise.all([
+                api.listCategories(), api.listLinks(), api.listNotes(), api.listTags(),
+            ])
             // The owner may have signed out while waiting.
             if (!this.signedIn) return
+            noteStore().set(notes)
+            tagStore().set(tags)
             Object.assign(this, { categories, links, status: "ready" })
         } catch {
             this.status = "error"
         }
     },
 
+    get isNotes() {
+        return this.view === "notes"
+    },
+
+    get noun() {
+        return this.isNotes ? "notes" : "links"
+    },
+
+    get viewTitle() {
+        return this.isNotes ? "Notes" : "Links"
+    },
+
+    setView(view) {
+        this.view = view
+    },
+
+    // What the page is showing, before and after the search.
+    matching(search) {
+        return this.isNotes
+            ? filterNotes(noteStore().list, this.filter, search, tagStore().selected)
+            : filterLinks(this.links, this.filter, search, tagStore().selected)
+    },
+
     get tabs() {
-        const count = (id) => filterLinks(this.links, id, "").length
+        const items = this.isNotes ? noteStore().list : this.links
+        const find = this.isNotes ? filterNotes : filterLinks
+        const count = (id) => find(items, id, "").length
         return [
             { id: "all", label: `All (${count("all")})` },
             ...this.categories.map(({ id, name }) => ({ id, label: `${name} (${count(id)})` })),
@@ -99,7 +133,11 @@ export const appStore = {
     },
 
     get visibleLinks() {
-        return filterLinks(this.links, this.filter, this.search)
+        return filterLinks(this.links, this.filter, this.search, tagStore().selected)
+    },
+
+    get visibleNotes() {
+        return filterNotes(noteStore().list, this.filter, this.search, tagStore().selected)
     },
 
     get searchHint() {
@@ -109,16 +147,17 @@ export const appStore = {
 
     // What to say instead of the cards. Empty while there are cards to show.
     get listMessage() {
-        if (this.status === "loading") return "Loading links…"
-        if (this.status === "error") return "Couldn't load your links."
-        if (this.visibleLinks.length > 0) return ""
-        return filterLinks(this.links, this.filter, "").length > 0
-            ? "No links match your search."
-            : "Nothing here yet. Open the menu to add a link."
+        if (this.status === "loading") return `Loading ${this.noun}…`
+        if (this.status === "error") return `Couldn't load your ${this.noun}.`
+        if (this.matching(this.search).length > 0) return ""
+        if (this.matching("").length > 0) return `No ${this.noun} match your search.`
+        if (tagStore().selected) return `No ${this.noun} have this tag yet.`
+        return this.isNotes ? "Nothing here yet. Choose New note to write one." : "Nothing here yet. Open the menu to add a link."
     },
 
     selectFilter(id) {
         this.filter = id
+        tagStore().clearFilter()
     },
 
     get selected() {
@@ -132,9 +171,15 @@ export const appStore = {
         const link = await api.createLink(fields)
         if (this.signedIn) {
             this.links.unshift(link)
-            Object.assign(this, { filter: "all", search: "" })
+            this.showAll()
         }
         return link
+    },
+
+    // So that something just added is not hidden by a search or filter.
+    showAll() {
+        this.search = ""
+        this.selectFilter("all")
     },
 
     // Resolves to the saved link, or to null if it turned out to be gone.
@@ -239,6 +284,21 @@ export const appStore = {
 
     openMenu(event) {
         this.openDrawer("menu", event.currentTarget)
+    },
+
+    openNote(id, event) {
+        noteStore().selectedId = id
+        openerPosition = this.visibleNotes.findIndex((note) => note.id === id)
+        this.openDrawer("note", event.currentTarget.querySelector(".card__open"))
+    },
+
+    newNote(event) {
+        noteStore().selectedId = ""
+        this.openDrawer("note", event.currentTarget)
+    },
+
+    openTags(event) {
+        this.openDrawer("tags", event.currentTarget)
     },
 
     openDetails(id, event) {

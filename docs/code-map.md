@@ -10,19 +10,25 @@ Update this file when you add, remove or rename a file, or change its job.
 |---|---|
 | `pb_migrations/1795777137_init.js` | Creates the collections, access rules and starting categories, turns sign-up off and rate limiting on |
 | `pb_migrations/1797251132_allow_category_change.js` | Lets a saved link's category change |
-| `pb_hooks/link_rules.pb.js` | Applies the rules when a link is saved: trims text, tidies the address, refuses duplicate repos and sets defaults |
-| `pb_hooks/category_guard.pb.js` | Protects Uncategorised, and moves links there when their category is deleted |
+| `pb_migrations/1797427371_add_tags_and_notes.js` | Creates tags and notes, and adds optional tags to links |
+| `pb_hooks/link_rules.pb.js` | Applies the rules when a link is saved: trims text, tidies the address, refuses duplicate repos, sets defaults and checks the tags |
+| `pb_hooks/note_rules.pb.js` | Applies the rules when a note is saved: trims text, tidies the source, sets defaults and checks the tags |
+| `pb_hooks/tag_rules.pb.js` | Trims a tag's name and keeps its category fixed |
+| `pb_hooks/category_guard.pb.js` | Protects Uncategorised, and moves links, notes and tags there when their category is deleted |
 | `pb_hooks/github_sync.pb.js` | Runs a GitHub stats update when the app asks for one |
 | `pb_hooks/lib/link_url.js` | Reads and tidies a link address, and tells GitHub repos from web pages |
 | `pb_hooks/lib/github.js` | Decides which repos are due, asks GitHub and reads the replies |
+| `pb_hooks/lib/tag_match.js` | Refuses a tag from another category than its link or note |
 
 ## Web app: `pocketbase/pb_public/`
 
 | File | Job |
 |---|---|
-| `index.html` | The page's markup: sign-in screen, header, cards and both panels |
+| `index.html` | The page's markup: sign-in screen, header, the link and note cards and the panels |
 | `js/app.js` | Starting point: registers the shared state and components with Alpine |
-| `js/store.js` | Holds what the page's parts share, such as links, categories, search, the open panel and the theme, and the actions that change them |
+| `js/store.js` | Holds what the page's parts share, such as links, categories, the view, search, the open panel and the theme, and the actions that change them |
+| `js/noteStore.js` | Holds the notes, and the actions that save and remove them |
+| `js/tagStore.js` | Holds the tags and the tag being filtered by, and the actions that change them |
 | `js/api.js` | Talks to PocketBase |
 | `js/utils.js` | Functions that only turn input into a result: address checks, search, dates and messages, including the sign-in messages |
 | `js/theme-init.js` | Applies light or dark mode before the page appears |
@@ -30,6 +36,8 @@ Update this file when you add, remove or rename a file, or change its job.
 | `js/components/login.js` | The sign-in form |
 | `js/components/addForm.js` | The form for adding a link |
 | `js/components/details.js` | Editing and removing a link in its panel |
+| `js/components/noteDetails.js` | The note panel: adding, editing and removing a note |
+| `js/components/tagManager.js` | The **Manage tags** panel: adding, renaming and deleting a category's tags |
 | `js/components/drawer.js` | Opening and closing a panel |
 | `js/components/refresh.js` | The **Update GitHub stats** button |
 | `css/tokens.css` | Colours for light and dark, fonts, sizes and spacing |
@@ -77,11 +85,15 @@ PocketBase on port 8191 with a temporary data folder.
 | `ui/link-details.spec.js` | Browser tests for [link details](tests/link-details.tests.md), by test case number |
 | `ui/categories.spec.js` | Browser tests for [categories](tests/categories.tests.md), by test case number |
 | `ui/sign-in.spec.js` | Browser tests for [sign-in](tests/sign-in.tests.md), by test case number |
+| `ui/tags.spec.js` | Browser tests for [tags](tests/tags.tests.md), by test case number |
+| `ui/notes.spec.js` | Browser tests for [notes](tests/notes.tests.md), by test case number |
 | `api/helpers.js` | What the API tests share: the owner, a superuser and a signed-out caller, and removing what a test made |
 | `api/adding-links.spec.js` | API tests for [adding links](tests/adding-links.tests.md), by test case number |
 | `api/link-details.spec.js` | API tests for [link details](tests/link-details.tests.md), by test case number |
 | `api/categories.spec.js` | API tests for [categories](tests/categories.tests.md), by test case number |
 | `api/sign-in.spec.js` | API tests for [sign-in](tests/sign-in.tests.md), by test case number |
+| `api/tags.spec.js` | API tests for [tags](tests/tags.tests.md), by test case number |
+| `api/notes.spec.js` | API tests for [notes](tests/notes.tests.md), by test case number |
 
 ## Test cases: `docs/tests/`
 
@@ -91,6 +103,8 @@ PocketBase on port 8191 with a temporary data folder.
 | `link-details.tests.md` | Test cases for [link details](features/link-details.md) |
 | `categories.tests.md` | Test cases for [categories](features/categories.md) |
 | `sign-in.tests.md` | Test cases for [sign-in](features/sign-in.md) |
+| `tags.tests.md` | Test cases for [tags](features/tags.md) |
+| `notes.tests.md` | Test cases for [notes](features/notes.md) |
 
 ## Project root
 

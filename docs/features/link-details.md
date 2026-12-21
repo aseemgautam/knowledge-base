@@ -9,15 +9,16 @@ Shows everything saved about a link, and lets you move it, keep notes on it or r
 **Viewing**
 
 - Click a card to open its panel. It is 440px wide, or the full width on narrow screens.
-- It shows the title, category, address, an **Open link** button for a new tab, the summary, the
+- It shows the title, category, [tags](tags.md), address, an **Open link** button for a new tab, the summary, the
   description and your notes. Repos also show [GitHub stats](github-stats.md).
 
 **Editing**
 
-- Only the category, description and notes can be edited.
+- Only the category, tags, description and notes can be edited. Picking another category unticks the
+  tags.
 - **Save** works once something has changed. Beside it is "Unsaved changes" or "Saved."
 - The category label and the tab counts change once the server confirms.
-- Saving notes without picking a category keeps a move made on another device.
+- Saving notes without picking a category or tags keeps a move or a retag made on another device.
 - If the link is moved out of the tab you are on, its card goes. Closing the panel then puts focus
   on the card now in its place, or on **Menu** if there is none.
 - Closing the panel discards unsaved changes without asking. A save already sent still goes through.
@@ -37,6 +38,7 @@ and notes first. A superuser can change them in the admin UI instead.
 | "Can't reach the server." | Beside the button used | Nothing changed |
 | "Couldn't save. Try again." | Beside **Save** | Your edits stay in the panel |
 | "Couldn't remove the link. Try again." | Under **Remove link** | The link is still there |
+| "This link is in another category now. Reload the page to choose its tags." | Beside **Save** | It was moved elsewhere while you were choosing its tags |
 | "This link no longer exists." | Above the cards | It was removed elsewhere. The panel closes and the card goes |
 | "Couldn't save" or "Couldn't remove", with the title | Above the cards | The failure arrived after you closed the panel |
 
