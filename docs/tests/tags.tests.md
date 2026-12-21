@@ -47,7 +47,7 @@ Tags on notes are in the [notes cases](notes.tests.md).
 | TG-21 | Report a name already used | Add a tag in Skills. In Orchestration, add one with the same name in capitals. | "There is already a tag with that name. Names are shared by all categories." What was typed stays. | Browser |
 | TG-22 | Ask for a name | Choose **Add** with only spaces in the box. | "Enter a name for the tag.", with focus in the box | Browser |
 | TG-23 | Rename a tag | Rename a tag that is on a link. | The box opens with the old name. After saving, focus is on **Rename**, and the tag row and the card show the new name. | Browser |
-| TG-24 | Delete a tag | Put two tags on a link. Delete one in **Manage tags**. | It asks first: it comes off 1 link and the link stays. After confirming, the tag is gone and the card shows only the other tag. | Browser |
+| TG-24 | Delete a tag | Put two tags on a link. Delete one in **Manage tags**. | It asks first: it comes off 1 link, and nothing else is deleted. After confirming, the tag is gone and the card shows only the other tag. | Browser |
 | TG-25 | Cancel deleting a tag | Choose **Delete** on a tag, then **Cancel**. | Focus is on **Cancel** while it asks. The tag stays, with focus on **Rename**. | Browser |
 
 ## F. Tagging links in the app

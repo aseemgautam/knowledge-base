@@ -121,7 +121,7 @@ test.describe('Tags: managing', () => {
 
     await openManager(page);
     await row(page, gone).getByRole('button', { name: 'Delete' }).click();
-    await expect(manager(page).getByText(`Delete “${gone}”? It comes off 1 link. The link stays.`)).toBeVisible();
+    await expect(manager(page).getByText(`Delete “${gone}”? It comes off 1 link. Nothing else is deleted.`)).toBeVisible();
     await manager(page).getByRole('button', { name: 'Delete tag' }).click();
 
     await expect(row(page, gone)).toHaveCount(0);
