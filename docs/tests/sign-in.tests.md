@@ -18,6 +18,8 @@ API tests never sign in: they use the sign-in that the setup saved.
 | SI-04 | Sign out | **Menu**, then **Sign out**. Then reload. | The sign-in screen shows, with no cards. It still shows after the reload. | Browser |
 | SI-05 | Sign out other tabs | Open the app in two tabs. Sign out in one. | The other tab shows the sign-in screen. | Browser |
 | SI-06 | Drop a rejected saved sign-in | Open the app with a saved sign-in that the server does not accept. | The sign-in screen shows. | Browser |
+| SI-07 | Show and hide password | Signed out, type a password. Press the eye icon, then press it again. | The password starts hidden. The first press shows it, and the second hides it. The icon changes each time, and its label switches between "Show password" and "Hide password". The typed text stays and nothing is sent. | Browser |
+| SI-08 | Toggle password by keyboard | Signed out, type a password. Press Tab, then Enter, then Space. | Tab moves to the eye icon. Enter shows the password and Space hides it. The typed text stays and nothing is sent. | Browser |
 
 ## B. When it fails
 

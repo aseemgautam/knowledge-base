@@ -10,6 +10,7 @@ Keeps your links private: only signed-in users can see or change them.
 
 - A signed-out visitor sees only the sign-in screen, which asks for an email and password and shows
   the app's version, such as `v1.0.0`.
+- The password is hidden as you type. The eye icon in the password box shows it, and pressing it again hides it. What you typed stays.
 - There is no public sign-up. A superuser creates the owner's account in the admin UI (see the
   [project README](../../README.md)).
 - A sign-in is kept in the browser, lasts 5 days and is renewed each time you open the app.
