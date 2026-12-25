@@ -3,13 +3,26 @@ const { menu, openForm, tab } = require('./helpers');
 
 const signedOut = { cookies: [], origins: [] };
 const emailField = (page) => page.getByLabel('Email');
+const passwordField = (page) => page.getByLabel('Password', { exact: true });
+const showPassword = (page) => page.getByRole('button', { name: 'Show password' });
+const hidePassword = (page) => page.getByRole('button', { name: 'Hide password' });
 const signInButton = (page) => page.getByRole('button', { name: 'Sign in' });
 const loginMessage = (page) => page.locator('.login__message');
 const authUrl = '**/api/collections/users/auth-with-password';
 
+// Counts sign-in requests, and stops them from reaching the server.
+async function countSignIns(page) {
+  const requests = { sent: 0 };
+  await page.route(authUrl, (route) => {
+    requests.sent += 1;
+    return route.abort();
+  });
+  return requests;
+}
+
 async function signIn(page, password = process.env.E2E_PASSWORD) {
   await emailField(page).fill(process.env.E2E_EMAIL);
-  await page.getByLabel('Password').fill(password);
+  await passwordField(page).fill(password);
   await signInButton(page).click();
 }
 
@@ -21,7 +34,7 @@ test.describe('Sign-in: signing in and out', () => {
       await page.goto('/');
 
       await expect(emailField(page)).toBeVisible();
-      await expect(page.getByLabel('Password')).toBeVisible();
+      await expect(passwordField(page)).toBeVisible();
       await expect(signInButton(page)).toBeVisible();
       await expect(page.locator('.login__version')).toHaveText(/^v\d+\.\d+\.\d+$/);
       await expect(page.getByRole('button', { name: 'Menu' })).toHaveCount(0);
@@ -49,6 +62,52 @@ test.describe('Sign-in: signing in and out', () => {
 
       await expect(emailField(page)).toBeVisible();
       await expect(page.getByRole('button', { name: 'Menu' })).toHaveCount(0);
+    });
+  });
+
+  test.describe('password box', () => {
+    test.use({ storageState: signedOut });
+
+    test('SI-07: Show and hide password', async ({ page }) => {
+      const requests = await countSignIns(page);
+      await page.goto('/');
+      await emailField(page).fill('dev@localhost.test');
+      await passwordField(page).fill('typed-text');
+      await expect(passwordField(page)).toHaveAttribute('type', 'password');
+      await expect(showPassword(page).locator('use')).toHaveAttribute('href', 'icons.svg#eye');
+
+      await showPassword(page).click();
+
+      await expect(passwordField(page)).toHaveAttribute('type', 'text');
+      await expect(passwordField(page)).toHaveValue('typed-text');
+      await expect(hidePassword(page).locator('use')).toHaveAttribute('href', 'icons.svg#eye-off');
+
+      await hidePassword(page).click();
+
+      await expect(passwordField(page)).toHaveAttribute('type', 'password');
+      await expect(passwordField(page)).toHaveValue('typed-text');
+      await expect(showPassword(page).locator('use')).toHaveAttribute('href', 'icons.svg#eye');
+      expect(requests.sent).toBe(0);
+    });
+
+    test('SI-08: Toggle password by keyboard', async ({ page }) => {
+      const requests = await countSignIns(page);
+      await page.goto('/');
+      await emailField(page).fill('dev@localhost.test');
+      await passwordField(page).fill('typed-text');
+
+      await page.keyboard.press('Tab');
+      await expect(showPassword(page)).toBeFocused();
+      await page.keyboard.press('Enter');
+
+      await expect(passwordField(page)).toHaveAttribute('type', 'text');
+      await expect(hidePassword(page)).toBeFocused();
+
+      await page.keyboard.press('Space');
+
+      await expect(passwordField(page)).toHaveAttribute('type', 'password');
+      await expect(passwordField(page)).toHaveValue('typed-text');
+      expect(requests.sent).toBe(0);
     });
   });
 
