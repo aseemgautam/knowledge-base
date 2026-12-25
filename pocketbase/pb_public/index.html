@@ -58,11 +58,11 @@
                         <span class="brand__logo" aria-hidden="true">K</span>
                         <span class="brand__name">Knowledge base</span>
                     </div>
-                    <button type="button" class="btn" id="menu-button" aria-controls="menu-drawer"
+                    <button type="button" class="btn" id="menu-button" aria-label="Menu" aria-controls="menu-drawer"
                             :aria-expanded="$store.app.drawer === 'menu'"
                             @click="$store.app.openMenu($event)">
                         <svg class="icon" aria-hidden="true"><use href="icons.svg#menu"></use></svg>
-                        <span>Menu</span>
+                        <span class="header__menu-label">Menu</span>
                     </button>
                     <button type="button" class="btn btn--icon" aria-label="Toggle dark mode"
                             @click="$store.app.toggleTheme()">

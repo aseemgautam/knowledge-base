@@ -7,6 +7,12 @@ Helps you find a saved link by its category, tag, title or address. The same pag
 
 ## How it behaves
 
+**Header**
+
+- The app's name, the **Menu** button and the dark mode button stay on one row at every width. If
+  space runs out, the name is cut short with "…".
+- On screens narrower than 600px, the **Menu** button shows only its icon.
+
 **Links and notes**
 
 - **Links | Notes**, at the top right, switches the page's heading, cards, tabs, tags and search to
@@ -77,5 +83,5 @@ Tabs, search and cards appear only after loading succeeds.
 | `pb_public/js/components/drawer.js` | Opening and closing panels |
 | `pb_public/js/theme-init.js` | Applies the theme before the page appears |
 | `pb_public/js/version.js` | The version number |
-| `pb_public/css/` | Layout, the 1024px switch and light and dark colours |
-| `tests/utils.test.js` (project root) | Tests |
+| `pb_public/css/` | Layout, the 600px and 1024px switches, and light and dark colours |
+| `tests/utils.test.js`, `e2e/ui/browsing.spec.js` (project root) | Tests |

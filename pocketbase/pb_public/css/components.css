@@ -155,23 +155,40 @@ textarea.field {
 /* Wider than the page content by its own padding, as in the mock-up. */
 .header__inner {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-10px) var(--space-3);
+    gap: var(--space-3);
     max-width: calc(var(--content-max) + 2 * var(--space-5));
     margin: 0 auto;
     padding: var(--space-10px) var(--space-5);
+}
+
+.header .btn {
+    flex: none;
+}
+
+@media (max-width: 599px) {
+    .header__menu-label {
+        display: none;
+    }
+
+    .header .btn {
+        justify-content: center;
+        width: var(--tap-target);
+        padding: 0;
+    }
 }
 
 .brand {
     display: flex;
     align-items: center;
     gap: var(--space-10px);
+    min-width: 0;
     margin-right: auto;
 }
 
 .brand__logo {
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: center;
     width: var(--logo);
@@ -183,6 +200,9 @@ textarea.field {
 }
 
 .brand__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--text-card-title);
     font-weight: 600;
 }
