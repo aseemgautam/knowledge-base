@@ -85,6 +85,7 @@ PocketBase on port 8191 with a temporary data folder.
 | `ui/link-details.spec.js` | Browser tests for [link details](tests/link-details.tests.md), by test case number |
 | `ui/categories.spec.js` | Browser tests for [categories](tests/categories.tests.md), by test case number |
 | `ui/sign-in.spec.js` | Browser tests for [sign-in](tests/sign-in.tests.md), by test case number |
+| `ui/browsing.spec.js` | Browser tests for [browsing](tests/browsing.tests.md), by test case number |
 | `ui/tags.spec.js` | Browser tests for [tags](tests/tags.tests.md), by test case number |
 | `ui/notes.spec.js` | Browser tests for [notes](tests/notes.tests.md), by test case number |
 | `api/helpers.js` | What the API tests share: the owner, a superuser and a signed-out caller, and removing what a test made |
@@ -103,6 +104,7 @@ PocketBase on port 8191 with a temporary data folder.
 | `link-details.tests.md` | Test cases for [link details](features/link-details.md) |
 | `categories.tests.md` | Test cases for [categories](features/categories.md) |
 | `sign-in.tests.md` | Test cases for [sign-in](features/sign-in.md) |
+| `browsing.tests.md` | Test cases for the header in [browsing](features/browsing.md) |
 | `tags.tests.md` | Test cases for [tags](features/tags.md) |
 | `notes.tests.md` | Test cases for [notes](features/notes.md) |
 
