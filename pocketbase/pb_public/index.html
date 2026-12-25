@@ -32,8 +32,15 @@
                 </div>
                 <div>
                     <label for="login-password" class="field-label">Password</label>
-                    <input id="login-password" class="field" type="password" autocomplete="current-password" required
-                           x-model="password">
+                    <div class="password">
+                        <input id="login-password" class="field" type="password" :type="passwordType"
+                               autocomplete="current-password" autocapitalize="off" spellcheck="false" required
+                               x-model="password">
+                        <button type="button" class="btn btn--ghost password__toggle" :aria-label="toggleLabel"
+                                @click="togglePassword">
+                            <svg class="icon" aria-hidden="true"><use :href="toggleIcon"></use></svg>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn--primary btn--block" :disabled="busy">Sign in</button>
                 <p class="login__message" role="status" x-text="message"></p>

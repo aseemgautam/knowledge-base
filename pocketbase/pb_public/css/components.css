@@ -609,6 +609,26 @@ textarea.field {
     margin-right: 0;
 }
 
+.password {
+    position: relative;
+}
+
+.password .field {
+    padding-right: var(--tap-target);
+}
+
+/* Edge adds its own eye icon to password fields. */
+.password .field::-ms-reveal {
+    display: none;
+}
+
+.password__toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--muted);
+}
+
 .login__message {
     color: var(--danger);
     font-size: var(--text-small);
